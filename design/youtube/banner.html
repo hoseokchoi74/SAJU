@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>youtube-banner</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=block">
+<style>
+  :root { --paper: #f8f3e9; --paper2: #f0e7d6; --ink: #1e2944; --soft: #545d75; --shu: #c43d27; --gold: #a9812f; --goldsoft: #f3e8cc; }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 2560px; height: 1440px; overflow: hidden; }
+  body {
+    position: relative;
+    background:
+      radial-gradient(circle at 12% 20%, rgba(196, 61, 39, 0.10), transparent 30%),
+      radial-gradient(circle at 88% 80%, rgba(169, 129, 47, 0.14), transparent 32%),
+      var(--paper);
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    color: var(--ink);
+  }
+  /* TV・PCでだけ見える装飾: 十二支の輪 */
+  .zodiac { position: absolute; left: 0; right: 0; display: flex; justify-content: center; gap: 70px; }
+  .zodiac.top { top: 250px; }
+  .zodiac.bottom { bottom: 250px; }
+  .zodiac span {
+    width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center;
+    border: 4px solid rgba(30, 41, 68, 0.22); color: rgba(30, 41, 68, 0.35);
+    font-family: 'Shippori Mincho B1', serif; font-weight: 700; font-size: 64px;
+  }
+  /* 全デバイスで表示される安全領域: 中央 1546 x 423 */
+  .safe {
+    position: absolute; left: 507px; top: 508px; width: 1546px; height: 423px;
+    display: flex; align-items: center; justify-content: center; gap: 64px;
+  }
+  .seal {
+    flex: none; width: 250px; height: 250px; border-radius: 40px; background: var(--shu); color: #fff;
+    display: grid; place-items: center; font-family: 'Shippori Mincho B1', serif; font-weight: 800; font-size: 170px;
+    box-shadow: inset 0 0 0 8px rgba(255, 255, 255, 0.35);
+  }
+  .text { display: flex; flex-direction: column; gap: 14px; }
+  .eyebrow { font-size: 40px; font-weight: 700; letter-spacing: 8px; color: var(--shu); }
+  h1 { font-family: 'Shippori Mincho B1', serif; font-weight: 800; font-size: 150px; letter-spacing: 12px; line-height: 1.05; }
+  .tagline { font-size: 50px; font-weight: 700; color: var(--soft); letter-spacing: 3px; }
+  .tagline b { color: var(--ink); background: linear-gradient(transparent 60%, var(--goldsoft) 60%); }
+  .url { position: absolute; right: 0; bottom: 6px; font-size: 34px; font-weight: 700; color: var(--gold); letter-spacing: 2px; }
+</style>
+</head>
+<body>
+  <div class="zodiac top"><span>子</span><span>丑</span><span>寅</span><span>卯</span><span>辰</span><span>巳</span></div>
+  <div class="zodiac bottom"><span>午</span><span>未</span><span>申</span><span>酉</span><span>戌</span><span>亥</span></div>
+  <div class="safe">
+    <div class="seal">暦</div>
+    <div class="text">
+      <p class="eyebrow">韓国式四柱推命 × 六曜</p>
+      <h1>こよみサジュ</h1>
+      <p class="tagline">毎月の<b>干支別運勢</b>と<b>開運日</b>をお届け</p>
+    </div>
+    <p class="url">koyomisaju.com</p>
+  </div>
+</body>
+</html>
