@@ -5,11 +5,11 @@
   --ink: #1e2944;
   --ink-soft: #545d75;
   --ink-faint: #666b7c;
-  --shu: #c43d27;
+  --shu: #b5361f;
   --shu-soft: #f6e1da;
-  --gold: #a9812f;
+  --gold: #7f5f1c;
   --gold-soft: #f3e8cc;
-  --green: #3f8f5a;
+  --green: #2d7345;
   --line: rgba(30, 41, 68, 0.12);
   --shadow: 0 1px 2px rgba(30, 41, 68, 0.06), 0 8px 28px rgba(30, 41, 68, 0.07);
   --serif: 'Shippori Mincho B1', 'Hiragino Mincho ProN', serif;
@@ -312,7 +312,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; line-height: 1.35; mar
 .focus { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 6px; font-size: 13px; color: var(--ink-soft); }
 .focus-tag { flex: none; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 9px; margin-top: 1px; border: 1px solid currentColor; }
 .f-learn { color: #2f5aa8; }
-.f-friend { color: #3f8f5a; }
+.f-friend { color: var(--green); }
 .f-money { color: var(--gold); }
 .f-work { color: var(--ink); }
 .f-love { color: #c2456f; }
