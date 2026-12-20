@@ -2,9 +2,10 @@
 // 答えは暦エンジンの計算結果から作るので、ページの表・一覧と必ず一致する。
 import { SENJITSU_NAME_KO, texts, ZODIAC } from './data/content'
 import { bank } from './data/bank'
+import { yearText } from './data/year2027'
 import type { Lang } from './lib/i18n'
-import { getMonthDays, getZodiacMonthly, type DayInfo, type Senjitsu } from './lib/koyomi'
-import { metaOf, monthList, pathOf, SITE, staticRoutes, YEARS, type Route, type YM } from './routes'
+import { getMonthDays, getZodiacMonthly, getZodiacYearly, type DayInfo, type Senjitsu } from './lib/koyomi'
+import { FORTUNE_YEARS, metaOf, monthList, pathOf, SITE, staticRoutes, YEARS, type Route, type YM } from './routes'
 
 declare const __BUILD_DATE__: string
 export const BUILD_DAY = __BUILD_DATE__.slice(0, 10)
@@ -228,6 +229,57 @@ export function faqOf(r: Route, lang: Lang): QA[] {
       ]
     }
 
+    case 'year': {
+      const ranked = [...getZodiacYearly(r.year).list].sort((a, b) => a.rank - b.rank)
+      const zn = (b: number) => (lang === 'ko' ? ZODIAC[b].ko : `${ZODIAC[b].kanji}年`)
+      const [a1, a2, a3] = ranked
+      const last = ranked[11]
+      return [
+        {
+          q: t(`${r.year}年に運勢が良い干支は？`, `${r.year}년 운세가 좋은 띠는?`),
+          a: t(
+            `1位は${zn(a1.branch)}、2位は${zn(a2.branch)}、3位は${zn(a3.branch)}です。1位の${zn(a1.branch)}は「${yearText(lang, a1.branch).title}」。`,
+            `1위 ${zn(a1.branch)}, 2위 ${zn(a2.branch)}, 3위 ${zn(a3.branch)}입니다. 1위 ${zn(a1.branch)}는 "${yearText(lang, a1.branch).title}".`,
+          ),
+        },
+        {
+          q: t(`${r.year}年に慎重に過ごしたい干支は？`, `${r.year}년 신중하게 보낼 띠는?`),
+          a: t(
+            `12位は${zn(last.branch)}です。「${yearText(lang, last.branch).title}」として、${yearText(lang, last.branch).action}を意識すると整いやすくなります。`,
+            `12위는 ${zn(last.branch)}입니다. "${yearText(lang, last.branch).title}" — ${yearText(lang, last.branch).action}를 의식하면 정돈되기 쉽습니다.`,
+          ),
+        },
+        {
+          q: t('2027年の干支は何ですか？', '2027년의 간지는?'),
+          a: t(
+            '丁未(ひのとひつじ)です。四柱推命では立春(2月4日頃)から丁未の年に切り替わります。',
+            '정미(丁未)입니다. 사주에서는 입춘(2월 4일경)부터 정미년으로 바뀝니다.',
+          ),
+        },
+      ]
+    }
+
+    case 'etoYear': {
+      const z = getZodiacYearly(r.year).list[r.branch]
+      const zd = ZODIAC[r.branch]
+      const y = yearText(lang, r.branch)
+      const lucky = tx.luck[z.luckyElement]
+      return [
+        {
+          q: t(`${zd.kanji}年生まれの${r.year}年の運勢は？`, `${zd.ko}의 ${r.year}년 운세는?`),
+          a: t(`12支中${z.rank}位(★${z.stars})。「${y.title}」がテーマです。${y.overall}`, `12띠 중 ${z.rank}위(★${z.stars}). "${y.title}"가 테마입니다. ${y.overall}`),
+        },
+        {
+          q: t(`${zd.kanji}年生まれの${r.year}年の金運は？`, `${zd.ko}의 ${r.year}년 금운은?`),
+          a: y.money,
+        },
+        {
+          q: t(`${zd.kanji}年生まれの${r.year}年のラッキーカラーは？`, `${zd.ko}의 ${r.year}년 행운의 색은?`),
+          a: t(`ラッキーカラーは${lucky.colorName}、ラッキー方位は${lucky.direction}です。`, `행운의 색은 ${lucky.colorName}, 행운의 방위는 ${lucky.direction}입니다.`),
+        },
+      ]
+    }
+
     default:
       return []
   }
@@ -242,6 +294,7 @@ function breadcrumbOf(r: Route): [string, string][] {
   const self: [string, string] = [metaOf(r).title.split('｜')[0], metaOf(r).canonical]
   if (r.page === 'home') return [home]
   if (r.page === 'eto') return [home, [`${r.ym.year}年${r.ym.month}月の干支別運勢`, SITE + pathOf({ page: 'unsei', ym: r.ym })], self]
+  if (r.page === 'etoYear') return [home, [`${r.year}年の干支別運勢`, SITE + pathOf({ page: 'year', year: r.year })], self]
   return [home, self]
 }
 
@@ -292,6 +345,10 @@ export function llmsTxt(): string {
       `- [${y}年の六曜カレンダー](${SITE}/rokuyo/${y}): 大安・赤口・先勝・友引・先負・仏滅の月別カレンダーと大安の日一覧`,
     ]),
     '',
+    '## 年間の干支(十二支)運勢',
+    ...FORTUNE_YEARS.map((y) => `- [${y}年の干支別運勢ランキング](${SITE}${pathOf({ page: 'year', year: y })})`),
+    '干支×年の個別ページ: `' + SITE + '/eto/{nezumi|ushi|tora|usagi|tatsu|hebi|uma|hitsuji|saru|tori|inu|inoshishi}/{YYYY}`',
+    '',
     '## 月別の干支(十二支)運勢',
     ...months.map((ym) => `- [${ym.year}年${ym.month}月の干支別運勢ランキング](${SITE}${pathOf({ page: 'unsei', ym })})`),
     '',
@@ -312,6 +369,7 @@ export function llmsFullTxt(): string {
   const sections: Route[] = [
     { page: 'about' },
     ...YEARS.flatMap((year) => [{ page: 'kichijitsu', year }, { page: 'rokuyo', year }] as Route[]),
+    ...FORTUNE_YEARS.map((year) => ({ page: 'year', year }) as Route),
     ...monthList().map((ym: YM) => ({ page: 'unsei', ym }) as Route),
   ]
   for (const r of sections) {

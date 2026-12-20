@@ -1,12 +1,14 @@
 import { useState, type ReactNode } from 'react'
 import { useT } from '../lib/i18n'
-import { currentLinks } from '../routes'
+import { currentLinks, FORTUNE_YEARS, pathOf } from '../routes'
 import { LineLink } from './LineFriend'
 
 export function Layout({ children }: { children: ReactNode }) {
   const { t } = useT()
   const [menuOpen, setMenuOpen] = useState(false)
   const links = currentLinks()
+  const year = FORTUNE_YEARS[FORTUNE_YEARS.length - 1]
+  const yearHref = pathOf({ page: 'year', year })
 
   return (
     <>
@@ -24,6 +26,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <span />
           </button>
           <nav className={menuOpen ? 'nav open' : 'nav'} onClick={() => setMenuOpen(false)}>
+            <a href={yearHref}>{t(`${year}年の運勢`, `${year}년 운세`)}</a>
             <a href={links.unsei}>{t('干支別の運勢', '띠별 운세')}</a>
             <a href={links.kichijitsu}>{t('吉日カレンダー', '길일 달력')}</a>
             <a href={links.rokuyo}>{t('六曜カレンダー', '육요 달력')}</a>
@@ -39,6 +42,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <div className="footer-top">
             <span className="logo-seal small">暦</span>
             <nav>
+              <a href={yearHref}>{t(`${year}年の運勢`, `${year}년 운세`)}</a>
               <a href={links.unsei}>{t('干支別の運勢', '띠별 운세')}</a>
               <a href={links.kichijitsu}>{t('吉日カレンダー', '길일 달력')}</a>
               <a href={links.rokuyo}>{t('六曜カレンダー', '육요 달력')}</a>

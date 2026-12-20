@@ -7,6 +7,7 @@ import { HomePage } from './pages/HomePage'
 import { KichijitsuPage } from './pages/KichijitsuPage'
 import { RokuyoPage } from './pages/RokuyoPage'
 import { UnseiPage } from './pages/UnseiPage'
+import { EtoYearPage, YearRankingPage } from './pages/YearPage'
 import { resolve, type Route } from './routes'
 
 export function Root({ path }: { path: string }) {
@@ -59,6 +60,10 @@ function Page({ route }: { route: Route }) {
       return <UnseiPage ym={route.ym} />
     case 'eto':
       return <EtoPage branch={route.branch} ym={route.ym} />
+    case 'year':
+      return <YearRankingPage year={route.year} />
+    case 'etoYear':
+      return <EtoYearPage branch={route.branch} year={route.year} />
     default:
       return <NotFound />
   }

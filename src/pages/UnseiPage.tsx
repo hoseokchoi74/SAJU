@@ -94,6 +94,7 @@ export function UnseiPage({ ym }: { ym: YM }) {
       <LineCard context="page" />
 
       <nav className="link-cards">
+        <a href={pathOf({ page: 'year', year: 2027 })}>{t('2027年の年間運勢(干支別)', '2027년 띠별 연간 운세')} →</a>
         <a href={pathOf({ page: 'kichijitsu', year: ym.year })}>{t(`${ym.year}年の吉日カレンダー`, `${ym.year}년 길일 달력`)} →</a>
         <a href="/#top">{t('生年月日であなただけの運勢を無料鑑定', '생년월일로 나만의 운세 무료 감정')} →</a>
       </nav>

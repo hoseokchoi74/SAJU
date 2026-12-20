@@ -17,6 +17,8 @@
 | `/rokuyo/2026` | 年間の六曜カレンダー | 〃 |
 | `/unsei/2026-10` | 月別の干支ランキング | 〃 |
 | `/eto/tora/2026-10` | 干支×月の運勢 | 〃 |
+| `/unsei/2027` | 年間の干支ランキング | 〃 |
+| `/eto/tora/2027` | 干支×年の運勢(文章は `src/data/year2027.ts`) | 〃 |
 
 - `src/routes.ts` がページ一覧・タイトル/説明文・範囲(暦ページの年 `YEARS`、月別ページ `FIRST_MONTH`〜`LAST_MONTH`)を持つ。
 - `npm run build` = クライアントビルド → SSRビルド(`src/entry-server.tsx`)→ `scripts/prerender.mjs` で `dist/**.html` と `sitemap.xml` を生成。Vercel の `cleanUrls` で拡張子なしのURLになる。

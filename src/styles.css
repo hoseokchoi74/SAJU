@@ -445,6 +445,16 @@ a.rank-head { text-decoration: none; color: inherit; cursor: pointer; }
 .link-cards { display: grid; gap: 8px; margin-top: 16px; }
 .link-cards a { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; font-weight: 700; color: var(--ink); text-decoration: none; }
 .link-cards a:hover, .pager a:hover { border-color: var(--shu); color: var(--shu); }
+.year-banner { display: block; margin-top: 12px; text-align: center; font-weight: 700; color: var(--shu); background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 999px; padding: 10px 16px; text-decoration: none; }
+.month-list { list-style: none; padding: 0; margin: 0; }
+.month-list li { display: grid; grid-template-columns: 44px 84px 1fr; gap: 2px 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.month-list .stars { grid-column: 2; color: var(--gold); font-size: 12px; }
+.rank-grid + .card-block { margin-top: 16px; }
+@media (min-width: 721px) and (max-width: 960px) {
+  .nav { gap: 14px; font-size: 13px; }
+  .logo-text small { display: none; }
+}
+.month-list small { grid-column: 3; color: var(--ink-soft); }
 .section-more { text-align: center; margin: 20px 0 0; }
 .section-more a { font-weight: 700; color: var(--shu); }
 @media (max-width: 960px) {

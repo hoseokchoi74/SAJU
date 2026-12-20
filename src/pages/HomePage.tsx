@@ -7,6 +7,7 @@ import { Ranking } from '../components/Ranking'
 import { TodayCard } from '../components/TodayCard'
 import { useT } from '../lib/i18n'
 import { getDayInfo, type DayInfo } from '../lib/koyomi'
+import { FORTUNE_YEARS, pathOf } from '../routes'
 
 // トップはビルド時に事前レンダリングする(AIクローラーなどJSを実行しない読み手にも本文が届くように)。
 // 「今日」で内容が変わる部分(今日のこよみ・ランキング・開運カレンダー)はマウント後にクライアントで描画する。
@@ -17,6 +18,7 @@ export function HomePage() {
     const now = new Date()
     setToday(getDayInfo(now.getFullYear(), now.getMonth() + 1, now.getDate()))
   }, [])
+  const year = FORTUNE_YEARS[FORTUNE_YEARS.length - 1]
 
   return (
     <>
@@ -39,6 +41,9 @@ export function HomePage() {
               )}
             </p>
             <BirthForm />
+            <a className="year-banner" href={pathOf({ page: 'year', year })}>
+              {t(`${year}年の干支別運勢を公開中`, `${year}년 띠별 연간 운세 공개`)} →
+            </a>
           </div>
           {today ? <TodayCard info={today} /> : <div className="today-card placeholder" aria-hidden />}
         </div>

@@ -14,6 +14,9 @@ const ZODIAC_JA = [
 /** 暦ページを出す年 */
 export const YEARS = [2026, 2027]
 
+/** 年間運勢ページを出す年(文章は src/data/year2027.ts のように年ごとに用意する) */
+export const FORTUNE_YEARS = [2027]
+
 /** 月別運勢ページの範囲(公開済みのURLを消さないよう開始月は固定) */
 const FIRST_MONTH = { year: 2026, month: 10 }
 const LAST_MONTH = { year: 2027, month: 12 }
@@ -52,6 +55,8 @@ export type Route =
   | { page: 'rokuyo'; year: number }
   | { page: 'unsei'; ym: YM }
   | { page: 'eto'; branch: number; ym: YM }
+  | { page: 'year'; year: number }
+  | { page: 'etoYear'; branch: number; year: number }
   | { page: 'notfound' }
 
 export function pathOf(r: Route): string {
@@ -68,6 +73,10 @@ export function pathOf(r: Route): string {
       return `/unsei/${ymSlug(r.ym)}`
     case 'eto':
       return `/eto/${ZODIAC_SLUGS[r.branch]}/${ymSlug(r.ym)}`
+    case 'year':
+      return `/unsei/${r.year}`
+    case 'etoYear':
+      return `/eto/${ZODIAC_SLUGS[r.branch]}/${r.year}`
     default:
       return '/404'
   }
@@ -84,6 +93,10 @@ export function resolve(path: string): Route {
   m = p.match(/^\/eto\/([a-z]+)\/(\d{4})-(\d{2})$/)
   if (m && ZODIAC_SLUGS.includes(m[1]) && hasMonth({ year: +m[2], month: +m[3] }))
     return { page: 'eto', branch: ZODIAC_SLUGS.indexOf(m[1]), ym: { year: +m[2], month: +m[3] } }
+  m = p.match(/^\/unsei\/(\d{4})$/)
+  if (m && FORTUNE_YEARS.includes(+m[1])) return { page: 'year', year: +m[1] }
+  m = p.match(/^\/eto\/([a-z]+)\/(\d{4})$/)
+  if (m && ZODIAC_SLUGS.includes(m[1]) && FORTUNE_YEARS.includes(+m[2])) return { page: 'etoYear', branch: ZODIAC_SLUGS.indexOf(m[1]), year: +m[2] }
   return { page: 'notfound' }
 }
 
@@ -91,6 +104,10 @@ export function resolve(path: string): Route {
 export function staticRoutes(): Route[] {
   const out: Route[] = [{ page: 'home' }, { page: 'about' }]
   for (const year of YEARS) out.push({ page: 'kichijitsu', year }, { page: 'rokuyo', year })
+  for (const year of FORTUNE_YEARS) {
+    out.push({ page: 'year', year })
+    for (let b = 0; b < 12; b++) out.push({ page: 'etoYear', branch: b, year })
+  }
   for (const ym of monthList()) {
     out.push({ page: 'unsei', ym })
     for (let b = 0; b < 12; b++) out.push({ page: 'eto', branch: b, ym })
@@ -130,6 +147,20 @@ export function metaOf(r: Route): Meta {
       return {
         title: `${k}年(${yomi}どし・${animal})生まれ ${r.ym.year}年${r.ym.month}月の運勢｜開運日・注意日｜こよみサジュ`,
         description: `${k}年(${animal}年)生まれの${r.ym.year}年${r.ym.month}月の運勢。今月の開運日と注意日、開運アクション、ラッキーカラー・方位を韓国式四柱推命×六曜で。`,
+        canonical,
+      }
+    }
+    case 'year':
+      return {
+        title: `${r.year}年の運勢｜干支(十二支)別ランキング｜韓国式四柱推命×六曜｜こよみサジュ`,
+        description: `${r.year}年(令和${r.year - 2018}年・丁未)の運勢を十二支別にランキング。開運アクションと注意点、ラッキーカラー・方位、天赦日などの主な開運日も。`,
+        canonical,
+      }
+    case 'etoYear': {
+      const [k, yomi, animal] = ZODIAC_JA[r.branch]
+      return {
+        title: `${k}年(${yomi}どし・${animal})生まれ ${r.year}年の運勢｜金運・仕事運・恋愛運｜こよみサジュ`,
+        description: `${k}年(${animal}年)生まれの${r.year}年の運勢。総合運・金運・仕事運・恋愛結婚運と月別の流れ、開運日を韓国式四柱推命×六曜で。`,
         canonical,
       }
     }

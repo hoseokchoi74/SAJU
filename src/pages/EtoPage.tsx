@@ -149,6 +149,7 @@ export function EtoPage({ branch, ym }: { branch: number; ym: YM }) {
       <LineCard context="page" />
 
       <nav className="link-cards">
+        <a href={pathOf({ page: 'etoYear', branch, year: 2027 })}>{t(`${zd.kanji}年生まれの2027年の運勢`, `${zd.ko}의 2027년 운세`)} →</a>
         <a href={pathOf({ page: 'unsei', ym })}>{t(`${ym.year}年${ym.month}月の干支別ランキング`, `${ym.year}년 ${ym.month}월 띠별 랭킹`)} →</a>
         <a href="/#top">{t('生年月日で金運・恋愛運・仕事運まで無料鑑定', '생년월일로 재물운·연애운·일운까지 무료 감정')} →</a>
       </nav>

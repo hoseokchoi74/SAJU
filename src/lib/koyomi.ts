@@ -177,6 +177,16 @@ export interface ZodiacMonthly {
   cautionDays: number[]
 }
 
+/** 月干・年干の五行が、自分の五行に与える加点 */
+function stemBonus(stem: Element, own: Element): number {
+  if (generates(stem, own)) return 0.5
+  if (stem === own) return 0.3
+  if (controls(own, stem)) return 0.2
+  if (controls(stem, own)) return -0.5
+  if (generates(own, stem)) return -0.2
+  return 0
+}
+
 /** 指定月の十二支別運勢。月の干支はその月の15日(節入り後)で判定する。 */
 export function getZodiacMonthly(year: number, month: number): { monthPillar: string; list: ZodiacMonthly[] } {
   const monthPillar = getGapja(year, month, 15).monthPillarHanja
@@ -189,13 +199,8 @@ export function getZodiacMonthly(year: number, month: number): { monthPillar: st
   const list = Array.from({ length: 12 }, (_, b) => {
     const relation = branchRelation(b, mBranch)
     const own = BRANCH_ELEMENT[b]
-    let score = 3 + RELATION_SCORE[relation]
-    if (generates(mStem, own)) score += 0.5
-    else if (mStem === own) score += 0.3
-    else if (controls(own, mStem)) score += 0.2
-    else if (controls(mStem, own)) score -= 0.5
-    else if (generates(own, mStem)) score -= 0.2
-    score += ((b * 7 + month * 3) % 12) / 100 // 同点回避の微小差
+    let score = 3 + RELATION_SCORE[relation] + stemBonus(mStem, own)
+    score +=((b * 7 + month * 3) % 12) / 100 // 同点回避の微小差
     score = Math.min(5, Math.max(1, score))
     // ラッキー五行: 自分の五行を生む五行
     const luckyElement = ELEMENTS[(ELEMENTS.indexOf(own) + 4) % 5]
@@ -218,6 +223,44 @@ export function getZodiacMonthly(year: number, month: number): { monthPillar: st
 
   ;[...list].sort((a, b) => b.score - a.score).forEach((z, i) => (z.rank = i + 1))
   return { monthPillar, list }
+}
+
+// ---- 干支(十二支)の年運 ----
+
+export interface ZodiacYearly {
+  branch: number
+  relation: Relation
+  focus: Focus
+  score: number
+  stars: number
+  rank: number
+  luckyElement: Element
+}
+
+/** 指定年の十二支別運勢。月運と同じ点数の規則を年の干支(立春から)に当てはめる。 */
+export function getZodiacYearly(year: number): { yearPillar: string; list: ZodiacYearly[] } {
+  const yearPillar = getGapja(year, 6, 15).yearPillarHanja
+  const yStem = STEM_ELEMENT[STEMS.indexOf(yearPillar[0])]
+  const yBranch = BRANCHES.indexOf(yearPillar[1])
+
+  const list = Array.from({ length: 12 }, (_, b) => {
+    const relation = branchRelation(b, yBranch)
+    const own = BRANCH_ELEMENT[b]
+    const tieBreak = ((b * 7) % 12) / 100 // 同点回避の微小差
+    const score = Math.min(5, Math.max(1, 3 + RELATION_SCORE[relation] + stemBonus(yStem, own) + tieBreak))
+    return {
+      branch: b,
+      relation,
+      focus: focusOf(own, yStem),
+      score,
+      stars: Math.round(score),
+      rank: 0,
+      luckyElement: ELEMENTS[(ELEMENTS.indexOf(own) + 4) % 5],
+    }
+  })
+
+  ;[...list].sort((a, b) => b.score - a.score).forEach((z, i) => (z.rank = i + 1))
+  return { yearPillar, list }
 }
 
 // ---- 十神(通変星) ----
