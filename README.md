@@ -24,6 +24,13 @@
 - `npm run build` = クライアントビルド → SSRビルド(`src/entry-server.tsx`)→ `scripts/prerender.mjs` で `dist/**.html` と `sitemap.xml` を生成。Vercel の `cleanUrls` で拡張子なしのURLになる。
 - ナビの「今月・今年」はビルド日時で決まるため、毎月1日 09:05(JST)に Vercel Cron が `api/redeploy.js` を呼び、Deploy Hook で自動再デプロイする(Vercel 環境変数 `DEPLOY_HOOK_URL`・`CRON_SECRET` が必要)。範囲を延ばすときは `LAST_MONTH` / `YEARS` を更新(公開済みURLを消さないよう `FIRST_MONTH` は動かさない)。
 
+## LINE 自動配信
+- 毎朝 7時台(JST)に Vercel Cron が `api/line-notify.js` を呼び、その日の文面があれば友だち全員に一斉配信する。配信するのは**毎月1日**と**最強開運日(天赦日 / 一粒万倍日×大安)**だけ(2027年は月1〜4通)。
+- 文面はビルド時に `src/lib/notify.ts` が `dist/line-messages.json` に書き出す。
+- 有効にするには Vercel の環境変数 `LINE_CHANNEL_ACCESS_TOKEN`(LINE Developers → Messaging API のチャネルアクセストークン)と `CRON_SECRET` を設定して再デプロイする。トークンがなければ何も送らない。
+- 確認(送信しない): `curl -H "Authorization: Bearer <CRON_SECRET>" "https://koyomisaju.com/api/line-notify?dry=1&date=2027-01-01"`
+- 配信通数は「友だち数 × 配信回数」で数えられる。料金プランの無料枠を超えないか確認すること。LINE Official Account Manager 側で同じ内容を予約配信している場合は、二重にならないよう止める。
+
 ## AEO / GEO(AI検索・回答エンジン向け)
 - `src/seo.ts` — 各ページの「よくある質問」を暦エンジンの計算結果から生成。同じ文を画面表示と `FAQPage` 構造化データに使う(不一致を防ぐ)。ほかに `WebPage`(dateModified)・`BreadcrumbList`、`index.html` に `WebSite`・`Organization`。
 - `dist/llms.txt`・`dist/llms-full.txt` — AI向けのサイト案内と主要な事実(ビルド時に生成)。

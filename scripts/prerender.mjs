@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
 const ssr = await import(pathToFileURL(join(root, 'dist-ssr', 'entry-server.js')).href)
-const { render, staticRoutes, pathOf, metaOf, SITE, jsonLdOf, llmsTxt, llmsFullTxt, currentLinks } = ssr
+const { render, staticRoutes, pathOf, metaOf, SITE, jsonLdOf, llmsTxt, llmsFullTxt, currentLinks, messageSchedule, todayJst } = ssr
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
@@ -79,5 +79,8 @@ for (const [name, to] of [['unsei', latest.unsei], ['kichijitsu', latest.kichiji
 // AI向けのサイト案内(https://llmstxt.org/)
 writeFileSync(join(dist, 'llms.txt'), llmsTxt())
 writeFileSync(join(dist, 'llms-full.txt'), llmsFullTxt())
+
+// LINE の自動配信で使う日付ごとの文面(api/line-notify.js が読む)
+writeFileSync(join(dist, 'line-messages.json'), JSON.stringify(messageSchedule(todayJst())))
 
 console.log(`prerendered ${routes.length} pages, sitemap ${urls.length} urls, llms.txt`)

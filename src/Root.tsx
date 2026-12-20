@@ -8,7 +8,7 @@ import { KichijitsuPage } from './pages/KichijitsuPage'
 import { RokuyoPage } from './pages/RokuyoPage'
 import { UnseiPage } from './pages/UnseiPage'
 import { EtoYearPage, YearRankingPage } from './pages/YearPage'
-import { resolve, type Route } from './routes'
+import { pathOf, resolve, type Route } from './routes'
 
 export function Root({ path }: { path: string }) {
   const route = resolve(path)
@@ -33,7 +33,7 @@ export function Root({ path }: { path: string }) {
 
   return (
     <LangProvider value={lang}>
-      <Layout>
+      <Layout path={pathOf(route)}>
         <Page route={route} />
       </Layout>
       {review && (

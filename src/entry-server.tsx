@@ -4,6 +4,8 @@ import { renderToString } from 'react-dom/server'
 import { Root } from './Root.tsx'
 
 export { currentLinks, metaOf, pathOf, SITE, staticRoutes } from './routes.ts'
+export { todayJst } from './lib/jst.ts'
+export { messageSchedule } from './lib/notify.ts'
 export { jsonLdOf, llmsFullTxt, llmsTxt } from './seo.ts'
 
 export function render(path: string): string {

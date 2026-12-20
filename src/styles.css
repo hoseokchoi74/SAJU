@@ -4,7 +4,7 @@
   --card: #fffdf8;
   --ink: #1e2944;
   --ink-soft: #545d75;
-  --ink-faint: #8b90a0;
+  --ink-faint: #666b7c;
   --shu: #c43d27;
   --shu-soft: #f6e1da;
   --gold: #a9812f;
@@ -56,6 +56,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; line-height: 1.35; mar
 .nav { display: flex; align-items: center; gap: 28px; font-size: 14px; }
 .nav a { text-decoration: none; }
 .nav a:hover { color: var(--shu); }
+.nav a[aria-current='page'] { color: var(--shu); font-weight: 700; }
+.nav a { white-space: nowrap; }
 .nav-cta { background: var(--ink); color: #fff !important; padding: 8px 18px; border-radius: 999px; }
 .menu-btn { display: none; background: none; border: 0; width: 40px; height: 40px; padding: 10px; cursor: pointer; }
 .menu-btn span { display: block; height: 2px; background: var(--ink); margin: 5px 0; }
@@ -271,14 +273,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; line-height: 1.35; mar
 }
 @media (max-width: 720px) {
   .wrap { padding: 0 16px; }
-  .menu-btn { display: block; }
-  .nav {
-    display: none; position: absolute; top: 68px; left: 0; right: 0;
-    flex-direction: column; gap: 0; background: var(--paper); border-bottom: 1px solid var(--line);
-  }
-  .nav.open { display: flex; }
-  .nav a { padding: 14px 20px; width: 100%; border-top: 1px solid var(--line); }
-  .nav-cta { border-radius: 0; }
   .hero { padding: 36px 0 48px; }
   .section { padding: 60px 0; }
   .rank-grid { grid-template-columns: 1fr; gap: 10px; }
@@ -450,9 +444,16 @@ a.rank-head { text-decoration: none; color: inherit; cursor: pointer; }
 .month-list li { display: grid; grid-template-columns: 44px 84px 1fr; gap: 2px 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .month-list .stars { grid-column: 2; color: var(--gold); font-size: 12px; }
 .rank-grid + .card-block { margin-top: 16px; }
-@media (min-width: 721px) and (max-width: 960px) {
-  .nav { gap: 14px; font-size: 13px; }
-  .logo-text small { display: none; }
+/* 項目が増えたので、タブレット幅もメニューボタンにする */
+@media (max-width: 960px) {
+  .menu-btn { display: block; }
+  .nav {
+    display: none; position: absolute; top: 68px; left: 0; right: 0;
+    flex-direction: column; gap: 0; background: var(--paper); border-bottom: 1px solid var(--line);
+  }
+  .nav.open { display: flex; }
+  .nav a { padding: 14px 20px; width: 100%; border-top: 1px solid var(--line); }
+  .nav-cta { border-radius: 0; }
 }
 .month-list small { grid-column: 3; color: var(--ink-soft); }
 .section-more { text-align: center; margin: 20px 0 0; }
@@ -495,3 +496,21 @@ a.rank-head { text-decoration: none; color: inherit; cursor: pointer; }
   .line-qr-box { display: none; }
   .line-card { flex-direction: column; align-items: flex-start; }
 }
+
+/* ---------- トップ: 今日のこよみ → 鑑定フォーム ---------- */
+.hero-grid { grid-template-areas: 'copy today' 'form today'; grid-template-rows: auto 1fr; row-gap: 0; }
+.hero-copy { grid-area: copy; }
+.hero-today { grid-area: today; min-width: 0; }
+.hero-form { grid-area: form; min-width: 0; }
+#today, #form { scroll-margin-top: 84px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 20px; }
+.btn-sub { border: 1px solid var(--ink); border-radius: 999px; padding: 9px 18px; font-size: 14px; font-weight: 700; text-decoration: none; background: var(--card); }
+.btn-sub:hover { border-color: var(--shu); color: var(--shu); }
+@media (min-width: 961px) { .hero-actions { display: none; } }
+.form-error { color: var(--shu); font-weight: 700; font-size: 13px; margin: 8px 0 0; }
+.year-section { padding: 0 0 72px; }
+.year-section .year-banner { max-width: 520px; margin: 0 auto; }
+@media (max-width: 960px) {
+  .hero-grid { grid-template-areas: 'copy' 'today' 'form'; grid-template-rows: none; row-gap: 24px; }
+}
+:focus-visible { outline: 2px solid var(--shu); outline-offset: 2px; }

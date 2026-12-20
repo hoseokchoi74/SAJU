@@ -6,6 +6,7 @@ import { KaiunCalendar } from '../components/KaiunCalendar'
 import { Ranking } from '../components/Ranking'
 import { TodayCard } from '../components/TodayCard'
 import { useT } from '../lib/i18n'
+import { todayJst } from '../lib/jst'
 import { getDayInfo, type DayInfo } from '../lib/koyomi'
 import { FORTUNE_YEARS, pathOf } from '../routes'
 
@@ -15,8 +16,8 @@ export function HomePage() {
   const { t } = useT()
   const [today, setToday] = useState<DayInfo | null>(null)
   useEffect(() => {
-    const now = new Date()
-    setToday(getDayInfo(now.getFullYear(), now.getMonth() + 1, now.getDate()))
+    const now = todayJst()
+    setToday(getDayInfo(now.year, now.month, now.day))
   }, [])
   const year = FORTUNE_YEARS[FORTUNE_YEARS.length - 1]
 
@@ -40,17 +41,33 @@ export function HomePage() {
                 '생년월일로 한국식 사주를 봐서 당신의 본질과 이달의 흐름을 읽고, 육요와 개운일로 "언제, 무엇을 할지"까지 알려드립니다.',
               )}
             </p>
-            <BirthForm />
-            <a className="year-banner" href={pathOf({ page: 'year', year })}>
-              {t(`${year}年の干支別運勢を公開中`, `${year}년 띠별 연간 운세 공개`)} →
-            </a>
+            <p className="hero-actions">
+              <a className="btn-sub" href="#today">{t('今日の運勢を見る', '오늘의 운세 보기')}</a>
+              <a className="btn-sub" href="#form">{t('生年月日で鑑定する', '생년월일로 감정하기')}</a>
+            </p>
           </div>
-          {today ? <TodayCard info={today} /> : <div className="today-card placeholder" aria-hidden />}
+          <div className="hero-today" id="today">
+            {today ? <TodayCard info={today} /> : <div className="today-card placeholder" aria-hidden />}
+          </div>
+          <div className="hero-form" id="form">
+            <BirthForm />
+          </div>
         </div>
       </section>
 
       {today && <Ranking today={today} />}
+
+      <section className="section year-section">
+        <div className="wrap">
+          <a className="year-banner" href={pathOf({ page: 'year', year })}>
+            {t(`${year}年の干支別運勢を公開中`, `${year}년 띠별 연간 운세 공개`)} →
+          </a>
+        </div>
+      </section>
+
       {today && <KaiunCalendar today={today} />}
+
+      <LineBand />
 
       <section className="section about" id="about">
         <div className="wrap">
@@ -96,8 +113,6 @@ export function HomePage() {
           <Faq route={{ page: 'home' }} />
         </div>
       </section>
-
-      <LineBand />
     </>
   )
 }

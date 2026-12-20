@@ -182,7 +182,7 @@ export function metaOf(r: Route): Meta {
 /** ナビゲーション用: ビルド時点の年・月に一番近い公開ページ */
 declare const __BUILD_DATE__: string
 export function currentLinks() {
-  const d = new Date(__BUILD_DATE__)
+  const d = new Date(new Date(__BUILD_DATE__).getTime() + 9 * 3600000) // 日本時間
   const now = { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1 }
   const months = monthList()
   const ym = months.find((m) => m.year === now.year && m.month === now.month) ?? months[0]

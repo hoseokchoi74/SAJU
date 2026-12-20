@@ -1,14 +1,22 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useT } from '../lib/i18n'
 import { currentLinks, FORTUNE_YEARS, pathOf } from '../routes'
 import { LineLink } from './LineFriend'
 
-export function Layout({ children }: { children: ReactNode }) {
+export function Layout({ path, children }: { path: string; children: ReactNode }) {
   const { t } = useT()
   const [menuOpen, setMenuOpen] = useState(false)
   const links = currentLinks()
   const year = FORTUNE_YEARS[FORTUNE_YEARS.length - 1]
   const yearHref = pathOf({ page: 'year', year })
+  const current = (match: boolean) => (match ? ('page' as const) : undefined)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const close = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false)
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [menuOpen])
 
   return (
     <>
@@ -21,16 +29,24 @@ export function Layout({ children }: { children: ReactNode }) {
               <small>{t('韓国式四柱推命 × 六曜', '한국식 사주 × 육요')}</small>
             </span>
           </a>
-          <button className="menu-btn" aria-label={t('メニュー', '메뉴')} onClick={() => setMenuOpen(!menuOpen)}>
+          <button
+            type="button"
+            className="menu-btn"
+            aria-label={t('メニュー', '메뉴')}
+            aria-expanded={menuOpen}
+            aria-controls="site-nav"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
             <span />
             <span />
           </button>
-          <nav className={menuOpen ? 'nav open' : 'nav'} onClick={() => setMenuOpen(false)}>
-            <a href={yearHref}>{t(`${year}年の運勢`, `${year}년 운세`)}</a>
-            <a href={links.unsei}>{t('干支別の運勢', '띠별 운세')}</a>
-            <a href={links.kichijitsu}>{t('吉日カレンダー', '길일 달력')}</a>
-            <a href={links.rokuyo}>{t('六曜カレンダー', '육요 달력')}</a>
-            <a className="nav-cta" href="/#top">{t('無料で鑑定', '무료 감정')}</a>
+          <nav id="site-nav" className={menuOpen ? 'nav open' : 'nav'} onClick={() => setMenuOpen(false)}>
+            <a href="/#today">{t('今日の運勢', '오늘의 운세')}</a>
+            <a href={yearHref} aria-current={current(/^\/(unsei|eto\/[a-z]+)\/\d{4}$/.test(path))}>{t(`${year}年の運勢`, `${year}년 운세`)}</a>
+            <a href={links.unsei} aria-current={current(/^\/(unsei|eto\/[a-z]+)\/\d{4}-\d{2}$/.test(path))}>{t('干支別の運勢', '띠별 운세')}</a>
+            <a href={links.kichijitsu} aria-current={current(path.startsWith('/kichijitsu/'))}>{t('吉日カレンダー', '길일 달력')}</a>
+            <a href={links.rokuyo} aria-current={current(path.startsWith('/rokuyo/'))}>{t('六曜カレンダー', '육요 달력')}</a>
+            <a className="nav-cta" href="/#form">{t('無料で鑑定', '무료 감정')}</a>
           </nav>
         </div>
       </header>

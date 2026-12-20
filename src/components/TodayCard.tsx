@@ -16,7 +16,7 @@ export function TodayCard({ info }: { info: DayInfo }) {
           {info.month}
           {t('月', '월 ')}
           {info.day}
-          {t('日', '일')}({tx.weekdays[info.weekday]})
+          {t('日', '일')}({tx.weekdays[info.weekday]}) <small>{t('日本時間', '일본 시간')}</small>
         </span>
       </div>
       <div className="today-body">

@@ -1,6 +1,7 @@
 import { bank } from '../data/bank'
 import { fmtDays, texts, ZODIAC } from '../data/content'
 import { useT } from '../lib/i18n'
+import { FORTUNE_YEARS, pathOf } from '../routes'
 import { LineCard } from './LineFriend'
 import { BRANCHES, CATEGORIES, ELEMENT_LUCK, STEMS, type Element, type PersonalMonthly, type Pillars } from '../lib/koyomi'
 
@@ -130,12 +131,21 @@ export function Result({ p, month }: { p: Pillars; month: PersonalMonthly }) {
         </div>
       </dl>
 
+      <p className="section-more">
+        <a href={pathOf({ page: 'year', year: FORTUNE_YEARS[FORTUNE_YEARS.length - 1] })}>
+          {t(
+            `${FORTUNE_YEARS[FORTUNE_YEARS.length - 1]}年の干支別の年間運勢を見る`,
+            `${FORTUNE_YEARS[FORTUNE_YEARS.length - 1]}년 띠별 연간 운세 보기`,
+          )} →
+        </a>
+      </p>
+
       <LineCard context="result" />
 
       <p className="form-note">
         {t(
-          '※ 健康運は生活のヒントです。体調に不安があるときは医療機関にご相談ください。年間の運勢や相性占いは近日公開予定です。',
-          '※ 건강운은 생활 속 힌트입니다. 몸이 걱정될 때는 의료기관과 상담하세요. 연간 운세와 궁합 점은 곧 공개 예정입니다.',
+          '※ 健康運は生活のヒントです。体調に不安があるときは医療機関にご相談ください。',
+          '※ 건강운은 생활 속 힌트입니다. 몸이 걱정될 때는 의료기관과 상담하세요.',
         )}
       </p>
     </div>

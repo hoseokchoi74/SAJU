@@ -1,0 +1,324 @@
+{
+  "pillars": {
+    "입춘 1시간 전": {
+      "year": "乙巳",
+      "month": "己丑",
+      "day": "己酉",
+      "hour": "丙寅",
+      "dayMaster": "己",
+      "dayMasterElement": "土"
+    },
+    "입춘 2시간 후": {
+      "year": "丙午",
+      "month": "庚寅",
+      "day": "己酉",
+      "hour": "戊辰",
+      "dayMaster": "己",
+      "dayMasterElement": "土"
+    },
+    "입춘 당일 시각 모름": {
+      "year": "丙午",
+      "month": "庚寅",
+      "day": "己酉",
+      "hour": null,
+      "dayMaster": "己",
+      "dayMasterElement": "土"
+    },
+    "자정 직전 23시": {
+      "year": "庚午",
+      "month": "辛巳",
+      "day": "乙亥",
+      "hour": "丙子",
+      "dayMaster": "乙",
+      "dayMasterElement": "木"
+    },
+    "자정 0시": {
+      "year": "庚午",
+      "month": "辛巳",
+      "day": "丙子",
+      "hour": "戊子",
+      "dayMaster": "丙",
+      "dayMasterElement": "火"
+    },
+    "시각 미입력(도쿄)": {
+      "year": "乙丑",
+      "month": "甲申",
+      "day": "丙戌",
+      "hour": null,
+      "dayMaster": "丙",
+      "dayMasterElement": "火"
+    },
+    "진태양시 도쿄": {
+      "year": "乙丑",
+      "month": "甲申",
+      "day": "丙戌",
+      "hour": "甲午",
+      "dayMaster": "丙",
+      "dayMasterElement": "火",
+      "correctedTime": {
+        "hour": 12,
+        "minute": 19
+      }
+    },
+    "진태양시 오사카": {
+      "year": "乙丑",
+      "month": "甲申",
+      "day": "丙戌",
+      "hour": "甲午",
+      "dayMaster": "丙",
+      "dayMasterElement": "火",
+      "correctedTime": {
+        "hour": 12,
+        "minute": 2
+      }
+    },
+    "보정으로 전날(나하 0시)": {
+      "year": "己卯",
+      "month": "丙子",
+      "day": "丁巳",
+      "hour": "庚子",
+      "dayMaster": "丁",
+      "dayMasterElement": "火",
+      "correctedTime": {
+        "hour": 23,
+        "minute": 31
+      }
+    },
+    "보정으로 다음날(삿포로 23:50)": {
+      "year": "己卯",
+      "month": "丙子",
+      "day": "己未",
+      "hour": "甲子",
+      "dayMaster": "己",
+      "dayMasterElement": "土",
+      "correctedTime": {
+        "hour": 0,
+        "minute": 15
+      }
+    },
+    "해외·모름(135도)": {
+      "year": "乙亥",
+      "month": "戊子",
+      "day": "丙申",
+      "hour": "丁酉",
+      "dayMaster": "丙",
+      "dayMasterElement": "火"
+    },
+    "윤일": {
+      "year": "庚辰",
+      "month": "戊寅",
+      "day": "丁巳",
+      "hour": "乙巳",
+      "dayMaster": "丁",
+      "dayMasterElement": "火",
+      "correctedTime": {
+        "hour": 9,
+        "minute": 19
+      }
+    },
+    "선택 가능 최소 연도": {
+      "year": "己巳",
+      "month": "丙子",
+      "day": "辛亥",
+      "hour": "辛卯",
+      "dayMaster": "辛",
+      "dayMasterElement": "金",
+      "correctedTime": {
+        "hour": 6,
+        "minute": 19
+      }
+    }
+  },
+  "personal2027_01": {
+    "입춘 1시간 전": "f558703b8a446daf",
+    "입춘 2시간 후": "bcaf1ec2bfb54f49",
+    "입춘 당일 시각 모름": "07a20b99d56cb920",
+    "자정 직전 23시": "da863cda1b8f3ced",
+    "자정 0시": "1beadb5ef796329b",
+    "시각 미입력(도쿄)": "162088d157d0b345",
+    "진태양시 도쿄": "70afa78bb027834b",
+    "진태양시 오사카": "70afa78bb027834b",
+    "보정으로 전날(나하 0시)": "be3577aacf14799d",
+    "보정으로 다음날(삿포로 23:50)": "540af7551e0df118",
+    "해외·모름(135도)": "c5ce1f57951015d3",
+    "윤일": "83090aaf02ca5f4c",
+    "선택 가능 최소 연도": "653e724f501a9714"
+  },
+  "days": {
+    "2026-02-04": {
+      "year": 2026,
+      "month": 2,
+      "day": 4,
+      "weekday": 3,
+      "lunar": {
+        "year": 2025,
+        "month": 12,
+        "day": 17,
+        "isLeapMonth": false
+      },
+      "rokuyo": "仏滅",
+      "yearPillar": "丙午",
+      "monthPillar": "庚寅",
+      "dayPillar": "己酉",
+      "senjitsu": [],
+      "luck": "caution"
+    },
+    "2026-12-31": {
+      "year": 2026,
+      "month": 12,
+      "day": 31,
+      "weekday": 4,
+      "lunar": {
+        "year": 2026,
+        "month": 11,
+        "day": 23,
+        "isLeapMonth": false
+      },
+      "rokuyo": "先負",
+      "yearPillar": "丙午",
+      "monthPillar": "庚子",
+      "dayPillar": "己卯",
+      "senjitsu": [],
+      "luck": "normal"
+    },
+    "2027-07-14": {
+      "year": 2027,
+      "month": 7,
+      "day": 14,
+      "weekday": 3,
+      "lunar": {
+        "year": 2027,
+        "month": 6,
+        "day": 11,
+        "isLeapMonth": false
+      },
+      "rokuyo": "仏滅",
+      "yearPillar": "丁未",
+      "monthPillar": "丁未",
+      "dayPillar": "甲午",
+      "senjitsu": [
+        "天赦日",
+        "一粒万倍日"
+      ],
+      "luck": "best"
+    }
+  },
+  "calendarHash": {
+    "2026": "ca0d40d7f6147d12",
+    "2027": "e0175ecb0266d583"
+  },
+  "zodiacMonthlyHash": "b23deedbca460cf3",
+  "zodiacYearly2027": {
+    "yearPillar": "丁未",
+    "list": [
+      {
+        "branch": 0,
+        "relation": "害",
+        "focus": "money",
+        "score": 2.5,
+        "stars": 3,
+        "rank": 11,
+        "luckyElement": "金"
+      },
+      {
+        "branch": 1,
+        "relation": "冲",
+        "focus": "learn",
+        "score": 2.07,
+        "stars": 2,
+        "rank": 12,
+        "luckyElement": "火"
+      },
+      {
+        "branch": 2,
+        "relation": "平",
+        "focus": "love",
+        "score": 2.82,
+        "stars": 3,
+        "rank": 7,
+        "luckyElement": "水"
+      },
+      {
+        "branch": 3,
+        "relation": "三合",
+        "focus": "love",
+        "score": 4.09,
+        "stars": 4,
+        "rank": 4,
+        "luckyElement": "水"
+      },
+      {
+        "branch": 4,
+        "relation": "平",
+        "focus": "learn",
+        "score": 3.54,
+        "stars": 4,
+        "rank": 5,
+        "luckyElement": "火"
+      },
+      {
+        "branch": 5,
+        "relation": "平",
+        "focus": "friend",
+        "score": 3.4099999999999997,
+        "stars": 3,
+        "rank": 6,
+        "luckyElement": "木"
+      },
+      {
+        "branch": 6,
+        "relation": "支合",
+        "focus": "friend",
+        "score": 4.859999999999999,
+        "stars": 5,
+        "rank": 1,
+        "luckyElement": "木"
+      },
+      {
+        "branch": 7,
+        "relation": "比和",
+        "focus": "learn",
+        "score": 4.31,
+        "stars": 4,
+        "rank": 3,
+        "luckyElement": "火"
+      },
+      {
+        "branch": 8,
+        "relation": "平",
+        "focus": "work",
+        "score": 2.58,
+        "stars": 3,
+        "rank": 9,
+        "luckyElement": "土"
+      },
+      {
+        "branch": 9,
+        "relation": "平",
+        "focus": "work",
+        "score": 2.53,
+        "stars": 3,
+        "rank": 10,
+        "luckyElement": "土"
+      },
+      {
+        "branch": 10,
+        "relation": "刑",
+        "focus": "learn",
+        "score": 2.6,
+        "stars": 3,
+        "rank": 8,
+        "luckyElement": "火"
+      },
+      {
+        "branch": 11,
+        "relation": "三合",
+        "focus": "money",
+        "score": 4.45,
+        "stars": 4,
+        "rank": 2,
+        "luckyElement": "金"
+      }
+    ]
+  }
+}

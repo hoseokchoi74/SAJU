@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { PREFECTURES } from '../data/content'
 import { useT } from '../lib/i18n'
+import { todayJst } from '../lib/jst'
 import { getPersonalMonthly, getPillars, type PersonalMonthly, type Pillars } from '../lib/koyomi'
 import { Result } from './Result'
 
-const years = Array.from({ length: 2025 - 1930 + 1 }, (_, i) => 2025 - i)
+const years = Array.from({ length: 2026 - 1930 + 1 }, (_, i) => 2026 - i)
 const range = (n: number, from = 1) => Array.from({ length: n }, (_, i) => i + from)
 
 export function BirthForm() {
@@ -16,10 +17,19 @@ export function BirthForm() {
   const [pref, setPref] = useState(12) // 東京都
   const [result, setResult] = useState<{ p: Pillars; month: PersonalMonthly } | null>(null)
 
+  const [error, setError] = useState(false)
+
   const maxDay = new Date(y, m, 0).getDate()
 
   function submit(e: FormEvent) {
     e.preventDefault()
+    const { year: ty, month: tm, day: today } = todayJst()
+    const future = y * 10000 + m * 100 + Math.min(d, maxDay) > ty * 10000 + tm * 100 + today
+    setError(future)
+    if (future) {
+      setResult(null)
+      return
+    }
     const p = getPillars({
       year: y,
       month: m,
@@ -29,8 +39,6 @@ export function BirthForm() {
       longitude: PREFECTURES[pref][1],
     })
     // 20日以降は来月を表示(ランキングと同じ基準)。今月の場合は過ぎた日を開運日に出さない。
-    const now = new Date()
-    const [ty, tm, today] = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
     const month =
       today >= 20
         ? getPersonalMonthly(p, tm === 12 ? ty + 1 : ty, tm === 12 ? 1 : tm + 1)
@@ -82,6 +90,7 @@ export function BirthForm() {
         </label>
       </div>
       <button className="btn-primary" type="submit">{t('無料で鑑定する', '무료로 감정하기')}</button>
+      {error && <p className="form-error" role="alert">{t('生年月日が未来の日付になっています', '생년월일이 미래 날짜입니다')}</p>}
       <p className="form-note">{t('登録不要・生年月日は保存されません', '가입 불필요 · 생년월일은 저장되지 않습니다')}</p>
 
       {result && <Result p={result.p} month={result.month} />}
