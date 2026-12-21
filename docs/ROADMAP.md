@@ -1,6 +1,6 @@
 # 진행표
 
-> 2026-12-21: 2차 지시서(`PHASE2_IMPROVEMENT_SPEC.md`) 기준의 계획은 `IMPLEMENTATION_PLAN.md`가 우선한다. P0·엔진 수정·P1-1 완료, P1-2부터 승인 대기.
+> 2026-12-21: 2차 지시서(`PHASE2_IMPROVEMENT_SPEC.md`) 기준의 계획은 `IMPLEMENTATION_PLAN.md`가 우선한다. P0·엔진 수정·P1-1·P1-2 완료, P1-7부터 승인 대기.
 
 명세서(`koyomisaju_claude_development_spec.md`)를 순서대로 진행하기 위한 체크리스트.
 Claude에게 **"다음 단계 진행해줘"** 라고 하면 위에서부터 첫 번째 미완료 항목을 진행합니다.

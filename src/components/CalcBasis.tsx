@@ -26,6 +26,11 @@ export function CalcBasis({ birth, p }: { birth: BirthSummary; p: Pillars }) {
         <b>{t('入力', '입력')}</b>
         {birth.year}{t('年', '년 ')}{birth.month}{t('月', '월 ')}{birth.day}{t('日', '일')}
         {t('(新暦)', '(양력)')}{' '}
+        {birth.lunar && (
+          <span className="basis-lunar">
+            {t(`旧暦${birth.lunar.year}年${birth.lunar.leap ? '閏' : ''}${birth.lunar.month}月${birth.lunar.day}日から変換 `, `음력 ${birth.lunar.year}년 ${birth.lunar.leap ? '윤' : ''}${birth.lunar.month}월 ${birth.lunar.day}일에서 변환 `)}
+          </span>
+        )}
         {known ? hm(birth.hour!, birth.minute ?? 0) : t('時刻不明', '시각 모름')}
         {' ・ '}
         {birth.prefecture}

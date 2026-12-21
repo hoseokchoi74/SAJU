@@ -72,7 +72,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; line-height: 1.35; mar
 .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 56px; align-items: start; }
 .eyebrow { margin: 0 0 12px; font-size: 13px; letter-spacing: 0.18em; color: var(--shu); font-weight: 700; }
 .eyebrow.center { text-align: center; }
-.hero h1 { font-size: clamp(34px, 5vw, 52px); letter-spacing: 0.04em; }
+.hero h1 { font-size: clamp(29px, 5vw, 52px); letter-spacing: 0.04em; }
 .hero h1 em {
   font-style: normal;
   background: linear-gradient(transparent 62%, var(--gold-soft) 62%);
@@ -86,7 +86,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; line-height: 1.35; mar
 }
 .field-row { margin-bottom: 14px; }
 .field-row.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.birth-form label > span { display: block; font-size: 12px; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+.birth-form label > span, .birth-form .date-field > span { display: block; font-size: 12px; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
 .date-selects { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; }
 .birth-form select {
   width: 100%; padding: 10px 12px; border-radius: 10px;
@@ -530,3 +530,10 @@ a.rank-head { text-decoration: none; color: inherit; cursor: pointer; }
 .result-guide { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13px; color: var(--ink-soft, #5b5a66); }
 .result-guide li { position: relative; padding-left: 16px; }
 .result-guide li::before { content: ''; position: absolute; left: 2px; top: .6em; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .5; }
+
+.cal-switch { display: inline-flex; margin: 0 0 8px; border: 1px solid var(--line, #d9d4c8); border-radius: 999px; overflow: hidden; vertical-align: middle; }
+.cal-switch button { padding: 4px 14px; font-size: 13px; background: transparent; border: 0; color: var(--ink-soft); cursor: pointer; min-height: 32px; }
+.cal-switch button.on { background: var(--ink); color: #fff; }
+.leap-check { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; }
+.leap-check input { width: 18px; height: 18px; }
+.nw { white-space: nowrap; }

@@ -33,7 +33,7 @@ export function HomePage() {
               {t('と、', '과, ')}
               <br />
               <em>{t('動くべき日', '움직여야 할 날')}</em>
-              {t('がわかる。', '을 알 수 있다.')}
+              <span className="nw">{t('がわかる。', '을 알 수 있다.')}</span>
             </h1>
             <p className="lead">
               {t(

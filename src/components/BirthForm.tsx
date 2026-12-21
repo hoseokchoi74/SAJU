@@ -3,6 +3,7 @@ import { PREFECTURES } from '../data/content'
 import { useT } from '../lib/i18n'
 import { todayJst } from '../lib/jst'
 import type { BirthSummary } from '../lib/basis'
+import { leapMonthOf, lunarMonthDays, lunarToSolarDate } from '../lib/lunar'
 import { getPersonalMonthly, getPillars, type Pillars } from '../lib/koyomi'
 import { Result } from './Result'
 
@@ -20,9 +21,15 @@ export function BirthForm() {
   const [result, setResult] = useState<{ p: Pillars; birth: BirthSummary } | null>(null)
   const [next, setNext] = useState(false) // false=今月, true=来月
 
-  const [error, setError] = useState<'future' | 'calc' | null>(null)
+  const [error, setError] = useState<'future' | 'calc' | 'lunar' | null>(null)
 
-  const maxDay = new Date(y, m, 0).getDate()
+  const [cal, setCal] = useState<'solar' | 'lunar'>('solar')
+  const [leap, setLeap] = useState(false)
+
+  const isLunar = cal === 'lunar'
+  const leapHere = isLunar && leapMonthOf(y) === m // この年のこの月に閏月がある
+  const useLeap = leapHere && leap
+  const maxDay = isLunar ? lunarMonthDays(y, m, useLeap) || 30 : new Date(y, m, 0).getDate()
 
   // 既定は今月(日本時間)。今月は過ぎた日を開運日に出さない。来月はタブで切り替える。
   const month = useMemo(() => {
@@ -35,16 +42,29 @@ export function BirthForm() {
   function submit(e: FormEvent) {
     e.preventDefault()
     const { year: ty, month: tm, day: today } = todayJst()
-    const future = y * 10000 + m * 100 + Math.min(d, maxDay) > ty * 10000 + tm * 100 + today
+    let sy = y, sm = m, sd = Math.min(d, maxDay)
+    let lunar: BirthSummary['lunar']
+    if (isLunar) {
+      const s = lunarToSolarDate({ year: y, month: m, day: sd, leap: useLeap })
+      if (!s) {
+        setResult(null)
+        setError('lunar')
+        return
+      }
+      lunar = { year: y, month: m, day: sd, leap: useLeap }
+      sy = s.year; sm = s.month; sd = s.day
+    }
+    const future = sy * 10000 + sm * 100 + sd > ty * 10000 + tm * 100 + today
     setError(future ? 'future' : null)
     if (future) {
       setResult(null)
       return
     }
     const birth: BirthSummary = {
-      year: y,
-      month: m,
-      day: Math.min(d, maxDay),
+      year: sy,
+      month: sm,
+      day: sd,
+      lunar,
       hour: h < 0 ? undefined : h,
       minute: h < 0 ? undefined : 0,
       prefecture: PREFECTURES[pref][0],
@@ -67,8 +87,12 @@ export function BirthForm() {
   return (
     <form className="birth-form" onSubmit={submit}>
       <div className="field-row">
-        <label>
+        <div className="date-field">
           <span>{t('生年月日', '생년월일')}</span>
+          <div className="cal-switch" role="group" aria-label={t('暦の種類', '달력 종류')}>
+            <button type="button" className={!isLunar ? 'on' : ''} aria-pressed={!isLunar} onClick={() => setCal('solar')}>{t('新暦', '양력')}</button>
+            <button type="button" className={isLunar ? 'on' : ''} aria-pressed={isLunar} onClick={() => setCal('lunar')}>{t('旧暦', '음력')}</button>
+          </div>
           <div className="date-selects">
             <select value={y} onChange={(e) => setY(+e.target.value)} aria-label={t('年', '년')}>
               {years.map((v) => (
@@ -86,7 +110,13 @@ export function BirthForm() {
               ))}
             </select>
           </div>
-        </label>
+          {leapHere && (
+            <label className="leap-check">
+              <input type="checkbox" checked={leap} onChange={(e) => setLeap(e.target.checked)} />
+              {t('閏月(うるう月)', '윤달')}
+            </label>
+          )}
+        </div>
       </div>
       <div className="field-row two">
         <label>
@@ -120,6 +150,7 @@ export function BirthForm() {
       )}
       <button className="btn-primary" type="submit">{t('無料で鑑定する', '무료로 감정하기')}</button>
       {error === 'future' && <p className="form-error" role="alert">{t('生年月日が未来の日付になっています', '생년월일이 미래 날짜입니다')}</p>}
+      {error === 'lunar' && <p className="form-error" role="alert">{t('その旧暦の日付は存在しません(閏月のない年や、30日のない月ではありませんか)', '존재하지 않는 음력 날짜입니다(윤달이 없는 해이거나 30일이 없는 달이 아닌지 확인해 주세요)')}</p>}
       {error === 'calc' && (
         <p className="form-error" role="alert">
           {t('この日付(出生地の時刻補正後を含む)は暦データの都合で計算できません。生年月日か出生地を変えてお試しください。', '이 날짜(출생지 시각 보정 후 포함)는 달력 데이터 문제로 계산할 수 없습니다. 생년월일이나 출생지를 바꿔 보세요.')}

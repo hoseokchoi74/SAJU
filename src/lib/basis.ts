@@ -11,6 +11,8 @@ export interface BirthSummary {
   minute?: number
   prefecture: string
   longitude: number
+  /** 旧暦で入力した場合の元の日付(year/month/day は新暦に変換した値) */
+  lunar?: { year: number; month: number; day: number; leap: boolean }
   /** 23時台の方式。未指定は夜子時(yaja) */
   lateZi?: 'yaja' | 'jo'
 }
