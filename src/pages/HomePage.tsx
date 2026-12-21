@@ -26,19 +26,19 @@ export function HomePage() {
       <section className="hero">
         <div className="wrap hero-grid">
           <div className="hero-copy">
-            <p className="eyebrow">{t('韓国の四柱推命 × 日本の六曜', '한국의 사주 × 일본의 육요')}</p>
+            <p className="eyebrow">{t('韓国式四柱推命 × 日本の開運暦', '한국식 사주 × 일본의 개운력')}</p>
             <h1>
-              {t('あなたが', '당신이 ')}
-              <em>{t('動く日', '움직일 날')}</em>
-              {t('、', ',')}
+              {t('あなたの', '당신의 ')}
+              <em>{t('運命', '운명')}</em>
+              {t('と、', '과, ')}
               <br />
-              <em>{t('休む日', '쉴 날')}</em>
+              <em>{t('動くべき日', '움직여야 할 날')}</em>
               {t('がわかる。', '을 알 수 있다.')}
             </h1>
             <p className="lead">
               {t(
-                '生年月日から韓国式の四柱推命であなたの本質と今月の流れを読み、六曜と開運日で「いつ、何をするか」までお伝えします。',
-                '생년월일로 한국식 사주를 봐서 당신의 본질과 이달의 흐름을 읽고, 육요와 개운일로 "언제, 무엇을 할지"까지 알려드립니다.',
+                'あなたが動く日、休む日がわかる。生年月日から韓国式の四柱推命であなたの本質と今月の流れを読み、六曜と開運日で「いつ、何をするか」までお伝えします。',
+                '당신이 움직일 날, 쉴 날을 알 수 있습니다. 생년월일로 한국식 사주를 봐서 당신의 본질과 이달의 흐름을 읽고, 육요와 개운일로 "언제, 무엇을 할지"까지 알려드립니다.',
               )}
             </p>
             <p className="hero-actions">
@@ -51,11 +51,14 @@ export function HomePage() {
           </div>
           <div className="hero-form" id="form">
             <BirthForm />
+            <ul className="result-guide" aria-label={t('鑑定でわかること', '감정으로 알 수 있는 것')}>
+              <li>{t('四柱(年・月・日・時)と五行のバランス', '사주(연·월·일·시)와 오행의 균형')}</li>
+              <li>{t('今月・来月の運勢と、開運日・注意日', '이달·다음 달의 운세와 개운일·주의일')}</li>
+              <li>{t('どの条件で計算したか(時刻補正・節入り)の表示', '어떤 조건으로 계산했는지(시각 보정·절입) 표시')}</li>
+            </ul>
           </div>
         </div>
       </section>
-
-      {today && <Ranking today={today} />}
 
       <section className="section year-section">
         <div className="wrap">
@@ -65,9 +68,9 @@ export function HomePage() {
         </div>
       </section>
 
-      {today && <KaiunCalendar today={today} />}
+      {today && <Ranking today={today} />}
 
-      <LineBand />
+      {today && <KaiunCalendar today={today} />}
 
       <section className="section about" id="about">
         <div className="wrap">
@@ -113,6 +116,8 @@ export function HomePage() {
           <Faq route={{ page: 'home' }} />
         </div>
       </section>
+
+      <LineBand />
     </>
   )
 }
