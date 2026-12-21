@@ -451,6 +451,9 @@ export function getPersonalMonthly(p: Pillars, year: number, month: number, from
 
 // ---- 個人の四柱 ----
 
+/** 23時台の扱い。yaja: 日柱はその日のまま・時柱の干は翌日基準(万歳暦サイトの既定) / jo: 日柱を翌日に進める(朝子時) */
+export type LateZi = 'yaja' | 'jo'
+
 export interface BirthInput {
   year: number
   month: number
@@ -458,6 +461,8 @@ export interface BirthInput {
   hour?: number
   minute?: number
   longitude: number
+  /** 23時台の方式。未指定は 'yaja' */
+  lateZi?: LateZi
 }
 
 export interface Pillars {
@@ -468,12 +473,60 @@ export interface Pillars {
   dayMaster: string
   dayMasterElement: Element
   correctedTime?: { hour: number; minute: number }
+  /** 補正後の時刻が23時台で、lateZi の方式が結果に影響した */
+  lateZiApplied?: boolean
 }
 
 /**
- * 出生地の経度で真太陽時に補正してから四柱を出す。
- * ライブラリ内蔵の補正は東経135°より東(東京など)で分が60を超えるため、補正はここで行う。
+ * 均時差(分) = 真太陽時 − 平均太陽時。Meeus『Astronomical Algorithms』28章の式。
+ * 日付(その日の正午)から求める。±16分ほどの範囲。
  */
+export function equationOfTimeMin(year: number, month: number, day: number): number {
+  const jd = Date.UTC(year, month - 1, day, 3) / 86400000 + 2440587.5 // 日本時間の正午(03:00 UT)
+  const T = (jd - 2451545) / 36525
+  const RAD = Math.PI / 180
+  const L0 = (280.46646 + 36000.76983 * T) * RAD
+  const M = (357.52911 + 35999.05029 * T) * RAD
+  const e = 0.016708634 - 0.000042037 * T
+  const eps = (23.439291 - 0.0130042 * T) * RAD
+  const y = Math.tan(eps / 2) ** 2
+  const E =
+    y * Math.sin(2 * L0) - 2 * e * Math.sin(M) + 4 * e * y * Math.sin(M) * Math.cos(2 * L0) -
+    0.5 * y * y * Math.sin(4 * L0) - 1.25 * e * e * Math.sin(2 * M)
+  return E * (4 / RAD) // rad → 分(1rad = 4×(180/π) 分)
+}
+
+/** 出生地の経度補正 (経度−135)×4分 と均時差の合計(分, 四捨五入)。日本時間の時計 → 真太陽時 */
+export function timeOffsetMin(input: Pick<BirthInput, 'year' | 'month' | 'day' | 'longitude'>): number {
+  return Math.round((input.longitude - 135) * 4 + equationOfTimeMin(input.year, input.month, input.day))
+}
+
+const pillar60 = (i: number) => STEMS[((i % 60) + 60) % 10] + BRANCHES[((i % 60) + 60) % 12]
+const jdn = (y: number, m: number, d: number) => {
+  const a = Math.floor((14 - m) / 12)
+  const y2 = y + 4800 - a
+  const m2 = m + 12 * a - 3
+  return d + Math.floor((153 * m2 + 2) / 5) + 365 * y2 + Math.floor(y2 / 4) - Math.floor(y2 / 100) + Math.floor(y2 / 400) - 32045
+}
+
+/**
+ * 日柱。万歳暦ライブラリで求め、ライブラリが扱えない日(1956-12-31 など)はユリウス日数の式で求める。
+ * 両者は 1900〜2000年代の全日(36,889日)で一致することを tests/verify.test.mjs で確認している。
+ */
+function dayPillarOf(year: number, month: number, day: number): string {
+  try {
+    return calculateSaju(year, month, day, 12, 0, { applyTimeCorrection: false }).dayPillarHanja
+  } catch {
+    return pillar60(jdn(year, month, day) + 49)
+  }
+}
+
+/** 時柱: 日干と時刻(0〜23)から五鼠遁で。stemDay は子の刻の干を決める日(23時台は翌日の干) */
+function hourPillarOf(stemDay: string, hour: number): string {
+  const branch = Math.floor(((hour + 1) % 24) / 2)
+  return STEMS[((STEMS.indexOf(stemDay[0]) % 5) * 2 + branch) % 10] + BRANCHES[branch]
+}
+
 /**
  * 年柱・月柱: 節入り時刻(sekki.ts)と出生時刻(日本時間の時計の時刻)を比べて決める。
  * 万歳暦の月柱は節入り日の扱いが年によってずれるため使わない。時刻不明なら正午とみなす。
@@ -498,7 +551,7 @@ export function getPillars(input: BirthInput): Pillars {
   let correctedTime: Pillars['correctedTime']
 
   if (hour !== undefined) {
-    const offsetMin = Math.round((input.longitude - 135) * 4)
+    const offsetMin = timeOffsetMin(input)
     const d = new Date(Date.UTC(year, month - 1, day, hour, minute + offsetMin))
     year = d.getUTCFullYear()
     month = d.getUTCMonth() + 1
@@ -508,15 +561,30 @@ export function getPillars(input: BirthInput): Pillars {
     if (offsetMin !== 0) correctedTime = { hour, minute }
   }
 
-  const s = calculateSaju(year, month, day, hour, minute, { applyTimeCorrection: false })
-  const dayMaster = s.dayPillarHanja[0]
+  let dayPillar = dayPillarOf(year, month, day)
+  let hourPillar: string | null = null
+  let lateZiApplied = false
+  if (hour !== undefined) {
+    if (hour === 23) {
+      // 23時台: 時柱は子の刻。干は翌日の日干基準。'jo' なら日柱も翌日へ進める
+      const next = new Date(Date.UTC(year, month - 1, day + 1))
+      const nextDay = dayPillarOf(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate())
+      hourPillar = hourPillarOf(nextDay, hour)
+      if (input.lateZi === 'jo') dayPillar = nextDay
+      lateZiApplied = true
+    } else {
+      hourPillar = hourPillarOf(dayPillar, hour)
+    }
+  }
+  const dayMaster = dayPillar[0]
   return {
     year: ym.year,
     month: ym.month,
-    day: s.dayPillarHanja,
-    hour: s.hourPillarHanja ?? null,
+    day: dayPillar,
+    hour: hourPillar,
     dayMaster,
     dayMasterElement: STEM_ELEMENT[STEMS.indexOf(dayMaster)],
     correctedTime,
+    ...(lateZiApplied ? { lateZiApplied } : {}),
   }
 }

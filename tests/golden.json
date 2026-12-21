@@ -6,15 +6,23 @@
       "day": "己酉",
       "hour": "丙寅",
       "dayMaster": "己",
-      "dayMasterElement": "土"
+      "dayMasterElement": "土",
+      "correctedTime": {
+        "hour": 3,
+        "minute": 46
+      }
     },
     "입춘 2시간 후": {
       "year": "丙午",
       "month": "庚寅",
       "day": "己酉",
-      "hour": "戊辰",
+      "hour": "丁卯",
       "dayMaster": "己",
-      "dayMasterElement": "土"
+      "dayMasterElement": "土",
+      "correctedTime": {
+        "hour": 6,
+        "minute": 46
+      }
     },
     "입춘 당일 시각 모름": {
       "year": "丙午",
@@ -28,9 +36,14 @@
       "year": "庚午",
       "month": "辛巳",
       "day": "乙亥",
-      "hour": "丙子",
+      "hour": "戊子",
       "dayMaster": "乙",
-      "dayMasterElement": "木"
+      "dayMasterElement": "木",
+      "correctedTime": {
+        "hour": 23,
+        "minute": 4
+      },
+      "lateZiApplied": true
     },
     "자정 0시": {
       "year": "庚午",
@@ -38,7 +51,11 @@
       "day": "丙子",
       "hour": "戊子",
       "dayMaster": "丙",
-      "dayMasterElement": "火"
+      "dayMasterElement": "火",
+      "correctedTime": {
+        "hour": 0,
+        "minute": 4
+      }
     },
     "시각 미입력(도쿄)": {
       "year": "乙丑",
@@ -57,7 +74,7 @@
       "dayMasterElement": "火",
       "correctedTime": {
         "hour": 12,
-        "minute": 19
+        "minute": 14
       }
     },
     "진태양시 오사카": {
@@ -68,21 +85,22 @@
       "dayMaster": "丙",
       "dayMasterElement": "火",
       "correctedTime": {
-        "hour": 12,
-        "minute": 2
+        "hour": 11,
+        "minute": 58
       }
     },
     "보정으로 전날(나하 0시)": {
       "year": "己卯",
       "month": "丙子",
       "day": "丁巳",
-      "hour": "庚子",
+      "hour": "壬子",
       "dayMaster": "丁",
       "dayMasterElement": "火",
       "correctedTime": {
         "hour": 23,
-        "minute": 31
-      }
+        "minute": 28
+      },
+      "lateZiApplied": true
     },
     "보정으로 다음날(삿포로 23:50)": {
       "year": "己卯",
@@ -93,7 +111,7 @@
       "dayMasterElement": "土",
       "correctedTime": {
         "hour": 0,
-        "minute": 15
+        "minute": 12
       }
     },
     "해외·모름(135도)": {
@@ -102,7 +120,11 @@
       "day": "丙申",
       "hour": "丁酉",
       "dayMaster": "丙",
-      "dayMasterElement": "火"
+      "dayMasterElement": "火",
+      "correctedTime": {
+        "hour": 17,
+        "minute": 57
+      }
     },
     "윤일": {
       "year": "庚辰",
@@ -113,7 +135,7 @@
       "dayMasterElement": "火",
       "correctedTime": {
         "hour": 9,
-        "minute": 19
+        "minute": 6
       }
     },
     "선택 가능 최소 연도": {
@@ -125,20 +147,20 @@
       "dayMasterElement": "金",
       "correctedTime": {
         "hour": 6,
-        "minute": 19
+        "minute": 15
       }
     }
   },
   "personal2027_01": {
     "입춘 1시간 전": "f558703b8a446daf",
-    "입춘 2시간 후": "bcaf1ec2bfb54f49",
+    "입춘 2시간 후": "7b3a79f4a9d5786d",
     "입춘 당일 시각 모름": "07a20b99d56cb920",
-    "자정 직전 23시": "da863cda1b8f3ced",
+    "자정 직전 23시": "6ae1effcde2d05aa",
     "자정 0시": "1beadb5ef796329b",
     "시각 미입력(도쿄)": "162088d157d0b345",
     "진태양시 도쿄": "70afa78bb027834b",
     "진태양시 오사카": "70afa78bb027834b",
-    "보정으로 전날(나하 0시)": "be3577aacf14799d",
+    "보정으로 전날(나하 0시)": "ac94a8242b1c847d",
     "보정으로 다음날(삿포로 23:50)": "540af7551e0df118",
     "해외·모름(135도)": "c5ce1f57951015d3",
     "윤일": "83090aaf02ca5f4c",

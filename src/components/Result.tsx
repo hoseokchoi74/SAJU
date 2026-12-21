@@ -2,13 +2,15 @@ import { bank } from '../data/bank'
 import { fmtDays, texts, ZODIAC } from '../data/content'
 import { useT } from '../lib/i18n'
 import { FORTUNE_YEARS, pathOf } from '../routes'
+import { CalcBasis } from './CalcBasis'
 import { LineCard } from './LineFriend'
+import type { BirthSummary } from '../lib/basis'
 import { BRANCHES, CATEGORIES, ELEMENT_LUCK, STEMS, type Element, type PersonalMonthly, type Pillars } from '../lib/koyomi'
 
 const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n)
 const ELEMENT_ORDER: Element[] = ['木', '火', '土', '金', '水']
 
-export function Result({ p, month }: { p: Pillars; month: PersonalMonthly }) {
+export function Result({ p, month, birth, monthTabs }: { p: Pillars; month: PersonalMonthly; birth: BirthSummary; monthTabs?: { next: boolean; onChange: (next: boolean) => void; flag: boolean } }) {
   const { lang, t } = useT()
   const bk = bank(lang)
   const tx = texts(lang)
@@ -38,6 +40,8 @@ export function Result({ p, month }: { p: Pillars; month: PersonalMonthly }) {
           </div>
         ))}
       </div>
+
+      <CalcBasis birth={birth} p={p} />
 
       <div className="res-block">
         <p className="res-label">{t('あなたの本質', '당신의 본질')}</p>
@@ -69,6 +73,16 @@ export function Result({ p, month }: { p: Pillars; month: PersonalMonthly }) {
         </div>
       </div>
 
+      {monthTabs && (
+        <div className="tabs small" role="tablist" aria-label={t('表示する月', '표시할 달')}>
+          {[false, true].map((isNext) => (
+            <button key={String(isNext)} type="button" role="tab" aria-selected={monthTabs.next === isNext} className={monthTabs.next === isNext ? 'tab on' : 'tab'} onClick={() => monthTabs.onChange(isNext)}>
+              {isNext ? t('来月', '다음 달') : t('今月', '이번 달')}
+              {isNext && monthTabs.flag && <small className="tab-flag">{t('先読み', '미리보기')}</small>}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="res-block theme">
         <p className="res-label">
           {month.month}

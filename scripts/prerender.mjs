@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
 const ssr = await import(pathToFileURL(join(root, 'dist-ssr', 'entry-server.js')).href)
-const { render, staticRoutes, pathOf, metaOf, SITE, jsonLdOf, llmsTxt, llmsFullTxt, currentLinks, messageSchedule, todayJst } = ssr
+const { render, staticRoutes, pathOf, metaOf, SITE, jsonLdOf, llmsTxt, llmsFullTxt, BUILD_DAY, currentLinks, messageSchedule, todayJst } = ssr
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
@@ -51,7 +51,7 @@ for (const r of routes) {
 }
 
 // sitemap.xml(事前レンダリングした全ページ)
-const today = new Date().toISOString().slice(0, 10)
+const today = BUILD_DAY // 日本時間の日付(UTC だと日本の朝に前日になる)
 const urls = routes.map((r) => ({
   loc: r.page === 'home' ? `${SITE}/` : SITE + pathOf(r),
   changefreq: r.page === 'home' ? 'daily' : r.page === 'kichijitsu' || r.page === 'rokuyo' || r.page === 'about' ? 'monthly' : 'weekly',

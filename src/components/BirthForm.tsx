@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { PREFECTURES } from '../data/content'
 import { useT } from '../lib/i18n'
 import { todayJst } from '../lib/jst'
-import { getPersonalMonthly, getPillars, type PersonalMonthly, type Pillars } from '../lib/koyomi'
+import type { BirthSummary } from '../lib/basis'
+import { getPersonalMonthly, getPillars, type Pillars } from '../lib/koyomi'
 import { Result } from './Result'
 
 const years = Array.from({ length: 2026 - 1930 + 1 }, (_, i) => 2026 - i)
@@ -15,35 +16,52 @@ export function BirthForm() {
   const [d, setD] = useState(1)
   const [h, setH] = useState(-1)
   const [pref, setPref] = useState(12) // 東京都
-  const [result, setResult] = useState<{ p: Pillars; month: PersonalMonthly } | null>(null)
+  const [lateZi, setLateZi] = useState<'yaja' | 'jo'>('yaja')
+  const [result, setResult] = useState<{ p: Pillars; birth: BirthSummary } | null>(null)
+  const [next, setNext] = useState(false) // false=今月, true=来月
 
-  const [error, setError] = useState(false)
+  const [error, setError] = useState<'future' | 'calc' | null>(null)
 
   const maxDay = new Date(y, m, 0).getDate()
+
+  // 既定は今月(日本時間)。今月は過ぎた日を開運日に出さない。来月はタブで切り替える。
+  const month = useMemo(() => {
+    if (!result) return null
+    const t0 = todayJst()
+    const nm = t0.month === 12 ? { year: t0.year + 1, month: 1 } : { year: t0.year, month: t0.month + 1 }
+    return next ? getPersonalMonthly(result.p, nm.year, nm.month) : getPersonalMonthly(result.p, t0.year, t0.month, t0.day)
+  }, [result, next])
 
   function submit(e: FormEvent) {
     e.preventDefault()
     const { year: ty, month: tm, day: today } = todayJst()
     const future = y * 10000 + m * 100 + Math.min(d, maxDay) > ty * 10000 + tm * 100 + today
-    setError(future)
+    setError(future ? 'future' : null)
     if (future) {
       setResult(null)
       return
     }
-    const p = getPillars({
+    const birth: BirthSummary = {
       year: y,
       month: m,
       day: Math.min(d, maxDay),
       hour: h < 0 ? undefined : h,
       minute: h < 0 ? undefined : 0,
+      prefecture: PREFECTURES[pref][0],
       longitude: PREFECTURES[pref][1],
-    })
-    // 20日以降は来月を表示(ランキングと同じ基準)。今月の場合は過ぎた日を開運日に出さない。
-    const month =
-      today >= 20
-        ? getPersonalMonthly(p, tm === 12 ? ty + 1 : ty, tm === 12 ? 1 : tm + 1)
-        : getPersonalMonthly(p, ty, tm, today)
-    setResult({ p, month })
+      lateZi: h === 23 ? lateZi : undefined,
+    }
+    let p: Pillars
+    try {
+      p = getPillars(birth)
+    } catch {
+      // 暦データに欠けがある日付(1956-12-31 など)。結果を出せないことを伝える
+      setResult(null)
+      setError('calc')
+      return
+    }
+    setNext(false)
+    setResult({ p, birth })
   }
 
   return (
@@ -89,11 +107,29 @@ export function BirthForm() {
           </select>
         </label>
       </div>
+      {h === 23 && (
+        <div className="field-row">
+          <label>
+            <span>{t('23時台の扱い', '23시대 처리')}</span>
+            <select value={lateZi} onChange={(e) => setLateZi(e.target.value as 'yaja' | 'jo')}>
+              <option value="yaja">{t('夜子時(日柱はその日のまま・標準)', '야자시(일주는 그날 그대로·기본)')}</option>
+              <option value="jo">{t('朝子時(日柱を翌日に進める)', '조자시(일주를 다음 날로 넘김)')}</option>
+            </select>
+          </label>
+        </div>
+      )}
       <button className="btn-primary" type="submit">{t('無料で鑑定する', '무료로 감정하기')}</button>
-      {error && <p className="form-error" role="alert">{t('生年月日が未来の日付になっています', '생년월일이 미래 날짜입니다')}</p>}
+      {error === 'future' && <p className="form-error" role="alert">{t('生年月日が未来の日付になっています', '생년월일이 미래 날짜입니다')}</p>}
+      {error === 'calc' && (
+        <p className="form-error" role="alert">
+          {t('この日付(出生地の時刻補正後を含む)は暦データの都合で計算できません。生年月日か出生地を変えてお試しください。', '이 날짜(출생지 시각 보정 후 포함)는 달력 데이터 문제로 계산할 수 없습니다. 생년월일이나 출생지를 바꿔 보세요.')}
+        </p>
+      )}
       <p className="form-note">{t('登録不要・生年月日は保存されません', '가입 불필요 · 생년월일은 저장되지 않습니다')}</p>
 
-      {result && <Result p={result.p} month={result.month} />}
+      {result && month && (
+        <Result p={result.p} month={month} birth={result.birth} monthTabs={{ next, onChange: setNext, flag: todayJst().day >= 20 }} />
+      )}
     </form>
   )
 }

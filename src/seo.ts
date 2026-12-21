@@ -4,11 +4,13 @@ import { SENJITSU_NAME_KO, texts, ZODIAC } from './data/content'
 import { bank } from './data/bank'
 import { yearText } from './data/year2027'
 import type { Lang } from './lib/i18n'
+import { jstDay } from './lib/jst'
 import { getMonthDays, getZodiacMonthly, getZodiacYearly, type DayInfo, type Senjitsu } from './lib/koyomi'
 import { FORTUNE_YEARS, metaOf, monthList, pathOf, SITE, staticRoutes, YEARS, type Route, type YM } from './routes'
 
 declare const __BUILD_DATE__: string
-export const BUILD_DAY = __BUILD_DATE__.slice(0, 10)
+/** ビルド日(日本時間)。UTC の日付だと、日本の0〜9時のビルドで前日になる */
+export const BUILD_DAY = jstDay(Date.parse(__BUILD_DATE__))
 
 export interface QA {
   q: string

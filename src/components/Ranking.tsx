@@ -12,11 +12,14 @@ export function Ranking({ today }: { today: DayInfo }) {
   const tx = texts(lang)
   const bk = bank(lang)
   const months = useMemo(() => {
-    const next = today.month === 12 ? { year: today.year + 1, month: 1 } : { year: today.year, month: today.month + 1 }
-    return [{ year: today.year, month: today.month, cur: true }, { ...next, cur: false }]
+    const shift = (n: number) => {
+      const i = today.year * 12 + (today.month - 1) + n
+      return { year: Math.floor(i / 12), month: (i % 12) + 1 }
+    }
+    return [{ ...shift(-1), rel: -1 }, { ...shift(0), rel: 0 }, { ...shift(1), rel: 1 }]
   }, [today])
-  // 20日以降は来月の運勢を先に見せる(動画公開のタイミングに合わせる)
-  const [tab, setTab] = useState(today.day >= 20 ? 1 : 0)
+  // 既定は常に今月(日本時間)。20日以降は「来月」タブに「先読み」を付けて見つけやすくする
+  const [tab, setTab] = useState(1)
   const target = months[tab]
   const data = useMemo(() => getZodiacMonthly(target.year, target.month), [target])
   const ranked = [...data.list].sort((a, b) => a.rank - b.rank)
@@ -43,7 +46,8 @@ export function Ranking({ today }: { today: DayInfo }) {
         <div className="tabs" role="tablist">
           {months.map((mo, i) => (
             <button key={i} role="tab" aria-selected={tab === i} className={tab === i ? 'tab on' : 'tab'} onClick={() => setTab(i)}>
-              {mo.cur ? t('今月', '이번 달') : t('来月', '다음 달')}({mo.month}{t('月', '월')})
+              {mo.rel === 0 ? t('今月', '이번 달') : mo.rel < 0 ? t('先月', '지난달') : t('来月', '다음 달')}({mo.month}{t('月', '월')})
+              {mo.rel > 0 && today.day >= 20 && <small className="tab-flag">{t('先読み', '미리보기')}</small>}
             </button>
           ))}
         </div>
