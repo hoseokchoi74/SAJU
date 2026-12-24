@@ -321,6 +321,21 @@ export function jsonLdOf(r: Route): object[] {
       itemListElement: breadcrumbOf(r).map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })),
     },
   ]
+  // 月・年の運勢ページは記事(Article)としても記述する。公開日は記録がないので入れない(dateModified のみ)
+  if (r.page === 'eto' || r.page === 'etoYear' || r.page === 'unsei' || r.page === 'year') {
+    out.push({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: meta.title.split('｜')[0],
+      description: meta.description,
+      inLanguage: 'ja',
+      dateModified: BUILD_DAY,
+      image: `${SITE}/og.jpg`,
+      mainEntityOfPage: meta.canonical,
+      author: ORG,
+      publisher: ORG,
+    })
+  }
   const faq = faqOf(r, 'ja')
   if (faq.length) {
     out.push({

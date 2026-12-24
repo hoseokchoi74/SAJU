@@ -37,7 +37,7 @@ Claude에게 **"다음 단계 진행해줘"** 라고 하면 위에서부터 첫 
 
 ## Phase 4 — SEO
 - [x] Search Console 사이트맵 제출·색인 요청
-- [ ] `og:image`, 구조화 데이터·내부 링크 점검
+- [x] `og:image`, 구조화 데이터 점검(`docs/SEO_CHANGELOG.md`). 내부 링크 점검은 별도
 - [ ] 키워드 우선순위(검색 데이터 확인 후)
 
 ## Phase 5 — LINE

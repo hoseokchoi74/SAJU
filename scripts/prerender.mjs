@@ -21,6 +21,8 @@ function applyMeta(html, meta) {
     [/(<meta property="og:title" content=")[^"]*/, `$1${esc(meta.title)}`],
     [/(<meta property="og:description" content=")[^"]*/, `$1${esc(meta.description)}`],
     [/(<meta property="og:url" content=")[^"]*/, `$1${meta.canonical}`],
+    [/(<meta name="twitter:title" content=")[^"]*/, `$1${esc(meta.title)}`],
+    [/(<meta name="twitter:description" content=")[^"]*/, `$1${esc(meta.description)}`],
   ]
   for (const [re, rep] of swaps) {
     if (!re.test(html)) throw new Error(`index.html に ${re} が見つかりません`)

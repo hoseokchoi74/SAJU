@@ -1,0 +1,182 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;overflow:hidden;background:#f1cf78;font-family:'Zen Kaku Gothic New',sans-serif;color:#3a1408}
+canvas{position:absolute;inset:0}
+.wrap{position:absolute;left:80px;top:64px;bottom:64px;width:760px;display:flex;flex-direction:column;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:18px}
+.logo{width:68px;height:68px;border-radius:15px;background:#c43d27;color:#fff;font-family:'Shippori Mincho B1',serif;font-weight:700;font-size:42px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(150,40,20,.35)}
+.name{font-family:'Shippori Mincho B1',serif;font-weight:700;font-size:40px;letter-spacing:.06em;color:#4a1d0e}
+.sub{font-size:30px;font-weight:700;color:#b4281a;letter-spacing:.1em;margin-bottom:10px}
+h1{font-family:'Shippori Mincho B1',serif;font-weight:700;font-size:62px;line-height:1.32;letter-spacing:.03em;white-space:nowrap;text-shadow:0 2px 14px rgba(255,244,214,.8)}
+h1 em{font-style:normal;color:#c1281c}
+.row{display:flex;justify-content:space-between;align-items:flex-end}
+.chips{display:flex;gap:14px}
+.chips span{white-space:nowrap;font-size:22px;font-weight:700;padding:7px 20px;border-radius:999px;background:rgba(255,250,235,.7);border:1.5px solid rgba(170,105,25,.55);color:#5a2a10}
+.url{white-space:nowrap;font-size:22px;color:#7a4a20;letter-spacing:.08em;font-weight:700}
+</style></head><body>
+<canvas id="c" width="1200" height="630"></canvas>
+<div class="wrap">
+ <div class="brand"><div class="logo">暦</div><div class="name">こよみサジュ</div></div>
+ <div><p class="sub">韓国式四柱推命 × 日本の開運暦</p><h1>あなたの<em>運命</em>と、<br><em>動くべき日</em>がわかる。</h1></div>
+ <div class="row"><div class="chips"><span>今日の運勢</span><span>六曜・吉日</span><span>干支別運勢</span></div><div class="url">koyomisaju.com</div></div>
+</div>
+<script>
+const STROKES=__STROKES__
+const cv=document.getElementById('c'),g=cv.getContext('2d'),W=1200,H=630,TAU=Math.PI*2
+const CX=925,CY=315,MR=150
+let s=7;const rnd=()=>((s=(s*16807)%2147483647)-1)/2147483646
+const R=(a,b)=>a+rnd()*(b-a)
+const coins=Array.from({length:30},()=>({x:R(560,1200),y:R(0,700),r:R(9,24),k:1+Math.floor(rnd()*2),f:2+Math.floor(rnd()*3),ph:rnd(),sw:R(6,18)}))
+const ingots=Array.from({length:7},()=>({x:R(620,1180),y:R(0,700),w:R(22,34),k:1,ph:rnd(),sw:R(10,22)}))
+const sparks=Array.from({length:22},()=>({x:R(560,1190),y:R(20,610),r:R(5,13),k:1+Math.floor(rnd()*2),ph:rnd()}))
+const bokeh=Array.from({length:16},()=>({x:R(0,1200),y:R(0,630),r:R(18,60),ph:rnd()}))
+const pile=Array.from({length:44},()=>({x:R(850,1200),y:R(606,650),r:R(12,22),a:R(-.4,.4)}))
+const pileIng=[[900,634,32],[1060,636,32],[1170,628,28]]
+const KANJI=['福','運','健','財']
+const LOOP=6.4, SLOT=LOOP/KANJI.length  // 秒
+// ---- 筆順データ → 点列(0〜109の座標) ----
+const NS='http://www.w3.org/2000/svg'
+const GLYPH={}
+for(const ch of KANJI){GLYPH[ch]=STROKES[ch].map(d=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);const L=p.getTotalLength();const n=Math.max(8,Math.ceil(L/1.2));const pts=[];for(let i=0;i<=n;i++){const q=p.getPointAtLength(L*i/n);pts.push([q.x,q.y])}return{L,pts}})}
+const hash=(a,b)=>{let x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x)}
+// 筆の太さ: 入り(おさえ)→本体→抜き。長さに応じて
+function radius(t,L,si,i){
+  const R=4.8                                     // 109座標系での最大半径
+  let w=1
+  const head=Math.min(.18,6/L), tail=Math.min(.4,16/L+.12)
+  if(t<head) w=.55+.45*Math.sin((t/head)*Math.PI/2)           // 入り
+  if(t>1-tail){const u=(t-(1-tail))/tail; w=1-.62*u*u}        // 払い・止め
+  w*=1+.07*Math.sin(t*9+si*2.3)+.05*(hash(si,i*.17)-.5)
+  return R*w
+}
+function drawStroke(ctx,ch,si,u,scale,ox,oy,alpha){
+  const st=GLYPH[ch][si];const m=Math.floor(u*(st.pts.length-1));
+  for(let i=0;i<=m;i++){
+    const t=i/(st.pts.length-1),[x,y]=st.pts[i],r=radius(t,st.L,si,i)*scale
+    // かすれ: 筆の後半で一部を欠かす
+    if(t>.6&&hash(si+1,i)<(t-.6)*.55)continue
+    ctx_dot(ctx,ox+x*scale,oy+y*scale,r,alpha)
+  }
+}
+function ctx_dot(c,x,y,r,a){c.globalAlpha=a;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
+let ctx=g
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2
+// その漢字を time[秒, 0〜SLOT] の時点で描く
+function kanji(ch,tt){
+  const size=250,scale=size/109,ox=CX-size/2,oy=CY-size/2+6
+  const strokes=GLYPH[ch],WRITE=SLOT*.66,FADE=SLOT*.14
+  const total=strokes.reduce((a,b)=>a+b.L+14,0)  // ストローク間の間(14)を含む
+  const prog=Math.min(1,tt/WRITE)*total
+  const fade=tt>SLOT-FADE?1-(tt-(SLOT-FADE))/FADE:1
+  g.save();g.fillStyle='#2a1208';g.shadowColor='rgba(42,18,8,.5)';g.shadowBlur=3
+  let acc=0
+  strokes.forEach((st,si)=>{
+    const a=acc,b=acc+st.L;acc=b+14
+    const u=Math.max(0,Math.min(1,(prog-a)/st.L));if(u<=0)return
+    drawStroke(g,ch,si,u,scale,ox,oy,.94*fade)
+  })
+  g.restore();g.globalAlpha=1
+  // 書き終わりの金の輝き
+  const done=tt>=WRITE?Math.min(1,(tt-WRITE)/(SLOT*.2)):0
+  if(done>0&&done<1){g.save();g.globalAlpha=(1-done)*.5*fade;g.strokeStyle='#fff6c8';g.lineWidth=3;g.beginPath();g.arc(CX,CY,MR+8+done*50,0,TAU);g.stroke();g.restore()}
+}
+function coin(x,y,r,flip){
+  const f=Math.max(.14,Math.abs(flip));g.save();g.translate(x,y);g.scale(f,1)
+  const gr=g.createRadialGradient(-r*.3,-r*.35,r*.1,0,0,r);gr.addColorStop(0,'#fff0a8');gr.addColorStop(.55,'#f2c04a');gr.addColorStop(1,'#d08f24')
+  g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,TAU);g.fill()
+  g.strokeStyle='#b97a1a';g.lineWidth=Math.max(1,r*.09);g.stroke()
+  g.strokeStyle='rgba(255,246,190,.7)';g.lineWidth=Math.max(.8,r*.06);g.beginPath();g.arc(0,0,r*.8,0,TAU);g.stroke()
+  const h=r*.3;g.fillStyle='#a8661a';g.fillRect(-h,-h,h*2,h*2)
+  g.restore()
+}
+function ingot(x,y,w,rot){
+  const h=w*.62;g.save();g.translate(x,y);g.rotate(rot)
+  const gr=g.createLinearGradient(0,-h,0,h);gr.addColorStop(0,'#fff0a0');gr.addColorStop(.5,'#f0bb45');gr.addColorStop(1,'#c88720')
+  g.fillStyle=gr;g.strokeStyle='#b9781a';g.lineWidth=1.6
+  g.beginPath();g.moveTo(-.68*w,.62*h);g.lineTo(.68*w,.62*h);g.bezierCurveTo(.9*w,.3*h,1.12*w,-.2*h,w,-.55*h);g.quadraticCurveTo(0,.05*h,-w,-.55*h);g.bezierCurveTo(-1.12*w,-.2*h,-.9*w,.3*h,-.68*w,.62*h);g.closePath();g.fill();g.stroke()
+  const hg=g.createLinearGradient(0,-.9*h,0,0);hg.addColorStop(0,'#fff6bd');hg.addColorStop(1,'#eab23c')
+  g.fillStyle=hg;g.beginPath();g.ellipse(0,-.3*h,.48*w,.32*h,0,0,TAU);g.fill();g.stroke()
+  g.restore()
+}
+function spark(x,y,r,a){g.save();g.globalAlpha=a;g.fillStyle='#fffbe0';g.shadowColor='#ffd978';g.shadowBlur=10;g.translate(x,y);g.beginPath()
+  for(let i=0;i<8;i++){const rr=i%2?r*.22:r,an=i*Math.PI/4;g.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)};g.closePath();g.fill();g.restore()}
+// 招き猫ふうの座り猫(ベクター・オリジナル)
+function cat(cx,by,s,o,p){
+  const bob=2.5*Math.sin(TAU*p*2+o.ph)
+  g.save();g.translate(cx,by);g.scale(s,s)
+  g.lineCap='round'
+  // しっぽ
+  g.save();g.translate(40,-14);g.rotate(.25*Math.sin(TAU*p*2+o.ph+1));g.strokeStyle=o.tail||o.fur;g.lineWidth=15
+  g.beginPath();g.moveTo(0,0);g.bezierCurveTo(40,2,52,-34,28,-58);g.stroke();g.restore()
+  g.translate(0,bob*.4)
+  g.fillStyle=o.fur
+  g.beginPath();g.ellipse(0,-36,43,38,0,0,TAU);g.fill()
+  if(o.chest){g.fillStyle=o.chest;g.beginPath();g.ellipse(0,-30,22,28,0,0,TAU);g.fill()}
+  g.fillStyle=o.fur
+  for(const sx of[-1,1]){g.beginPath();g.ellipse(sx*18,-7,13,10,0,0,TAU);g.fill()}
+  g.translate(0,bob)
+  // 耳
+  for(const sx of[-1,1]){g.fillStyle=o.ear||o.fur;g.beginPath();g.moveTo(sx*43,-92);g.lineTo(sx*38,-134);g.lineTo(sx*12,-116);g.closePath();g.fill()
+    g.fillStyle='#f6a8a8';g.beginPath();g.moveTo(sx*36,-98);g.lineTo(sx*34,-123);g.lineTo(sx*19,-112);g.closePath();g.fill()}
+  g.fillStyle=o.fur;g.beginPath();g.ellipse(0,-88,47,39,0,0,TAU);g.fill()
+  if(o.patch){g.save();g.beginPath();g.ellipse(0,-88,47,39,0,0,TAU);g.clip();g.fillStyle=o.patch;g.beginPath();g.ellipse(-30,-108,26,20,-.3,0,TAU);g.fill();g.restore()}
+  // 顔
+  for(const sx of[-1,1]){g.fillStyle=o.eye;g.beginPath();g.ellipse(sx*17,-88,5.5,7,0,0,TAU);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(sx*17-1.6,-90.5,2,0,TAU);g.fill()}
+  g.fillStyle='#e9788a';g.beginPath();g.moveTo(-4,-79);g.lineTo(4,-79);g.lineTo(0,-74);g.closePath();g.fill()
+  g.strokeStyle='#6b4a3a';g.lineWidth=1.8;g.beginPath();g.arc(-4.5,-74,4.5,.1,Math.PI-.3);g.arc(4.5,-74,4.5,.3,Math.PI-.1);g.stroke()
+  g.strokeStyle='rgba(90,70,60,.55)';g.lineWidth=1.4
+  for(const sx of[-1,1])for(const dy of[-3,3]){g.beginPath();g.moveTo(sx*30,-78+dy);g.lineTo(sx*58,-80+dy*2.2);g.stroke()}
+  g.fillStyle='rgba(255,140,140,.35)';for(const sx of[-1,1]){g.beginPath();g.ellipse(sx*30,-75,8,5,0,0,TAU);g.fill()}
+  // 首輪+鈴
+  g.strokeStyle='#d6361f';g.lineWidth=9;g.beginPath();g.arc(0,-58,34,.15*Math.PI,.85*Math.PI);g.stroke()
+  g.fillStyle='#f3c24a';g.strokeStyle='#b9781a';g.lineWidth=1.4;g.beginPath();g.arc(0,-45,8,0,TAU);g.fill();g.stroke()
+  g.restore()
+}
+const CATS=[
+  {x:905,s:.92,fur:'#fffaf0',patch:'#f0a458',eye:'#3a2a24',ph:0},
+  {x:1020,s:.78,fur:'#2c2a36',chest:'#fffaf0',ear:'#2c2a36',eye:'#ffcf4a',ph:1.3},
+  {x:1128,s:.88,fur:'#fff4e2',patch:'#8d7a68',eye:'#3a2a24',ph:2.6}
+]
+function frame(p){
+  const T=p*LOOP
+  let bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#f7dc8e');bg.addColorStop(1,'#e5ad48');g.fillStyle=bg;g.fillRect(0,0,W,H)
+  const pulse=.5+.5*Math.sin(TAU*p*2)
+  let glow=g.createRadialGradient(CX,CY,30,CX,CY,520);glow.addColorStop(0,'rgba(255,248,214,'+(.95+.05*pulse)+')');glow.addColorStop(.45,'rgba(255,230,150,.45)');glow.addColorStop(1,'rgba(255,220,120,0)')
+  g.fillStyle=glow;g.fillRect(0,0,W,H)
+  for(const b of bokeh){g.globalAlpha=.1+.1*(.5+.5*Math.sin(TAU*(p+b.ph)));g.fillStyle='#fffbe6';g.beginPath();g.arc(b.x,b.y,b.r,0,TAU);g.fill()}
+  g.globalAlpha=1
+  // 光芒(ゆっくり回る)
+  g.save();g.translate(CX,CY);g.rotate(p*TAU/12)
+  for(let i=0;i<12;i++){g.rotate(TAU/12);const rg=g.createLinearGradient(0,0,420,0);rg.addColorStop(0,'rgba(255,250,215,.42)');rg.addColorStop(1,'rgba(255,250,215,0)');g.fillStyle=rg;g.beginPath();g.moveTo(0,0);g.lineTo(430,-34);g.lineTo(430,34);g.closePath();g.fill()}
+  g.restore()
+  for(const sp of sparks){const a=Math.max(0,Math.sin(TAU*(p*sp.k+sp.ph)));if(a>0)spark(sp.x,sp.y,sp.r*(.5+.5*a),a)}
+  // 天から吊るした金貨
+  for(const[hx,len,ph,r]of[[870,70,0,19],[1010,140,1.7,23],[1130,95,3.1,18],[775,45,2.2,15]]){
+    const an=.09*Math.sin(TAU*p+ph),x=hx+Math.sin(an)*len,y=Math.cos(an)*len
+    g.strokeStyle='rgba(150,95,25,.7)';g.lineWidth=1.4;g.beginPath();g.moveTo(hx,0);g.lineTo(x,y);g.stroke()
+    coin(x,y+r,r,Math.cos(TAU*p*2+ph)*.35+.65)
+  }
+  // 降る金貨・金の延べ棒
+  const FH=H+100
+  for(const c of coins){const y=((c.y+p*c.k*FH)%FH)-50,x=c.x+c.sw*Math.sin(TAU*(p*c.k+c.ph));coin(x,y,c.r,Math.cos(TAU*(p*c.f+c.ph)))}
+  for(const q of ingots){const y=((q.y+p*q.k*FH)%FH)-50,x=q.x+q.sw*Math.sin(TAU*(p+q.ph));ingot(x,y,q.w,.35*Math.sin(TAU*(p+q.ph)))}
+  // 大きな金貨に墨で書く
+  g.save();g.beginPath();g.arc(CX,CY,MR+14,0,TAU);g.fillStyle='#c98a26';g.shadowColor='rgba(120,70,10,.5)';g.shadowBlur=36;g.shadowOffsetY=10;g.fill();g.restore()
+  g.save();g.beginPath();g.arc(CX,CY,MR+14,0,TAU);g.clip();const rim=g.createLinearGradient(CX-MR,CY-MR,CX+MR,CY+MR);rim.addColorStop(0,'#ffe9a0');rim.addColorStop(1,'#d79a30');g.fillStyle=rim;g.fillRect(CX-MR-14,CY-MR-14,2*MR+28,2*MR+28);g.restore()
+  g.save();g.beginPath();g.arc(CX,CY,MR,0,TAU);g.fillStyle='#fff3cc';g.fill();g.strokeStyle='#c28524';g.lineWidth=3;g.stroke();g.clip()
+  const pg=g.createRadialGradient(CX-50,CY-60,10,CX,CY,MR);pg.addColorStop(0,'rgba(255,255,255,.5)');pg.addColorStop(1,'rgba(235,185,90,.35)');g.fillStyle=pg;g.fillRect(CX-MR,CY-MR,MR*2,MR*2)
+  const k=Math.min(KANJI.length-1,Math.floor(T/SLOT));kanji(KANJI[k],T-k*SLOT)
+  g.restore()
+  // コインの山
+  for(const c of pile)coin(c.x,c.y,c.r,1)
+  for(const[x,y,w]of pileIng)ingot(x,y,w,0)
+  for(const c of CATS)cat(c.x,618,c.s,c,p)
+  for(const c of pile.slice(0,16))coin(c.x+13,c.y+26,c.r*1.05,1)
+  for(const[x,y,w]of pileIng)ingot(x+40,y+36,w*.95,0)
+  // 左を明るくして文字を読みやすく
+  let sh=g.createLinearGradient(0,0,800,0);sh.addColorStop(0,'rgba(255,246,218,.7)');sh.addColorStop(1,'rgba(255,246,218,0)');g.fillStyle=sh;g.fillRect(0,0,800,H)
+}
+frame(0)
+</script></body></html>

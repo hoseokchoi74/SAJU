@@ -537,3 +537,5 @@ a.rank-head { text-decoration: none; color: inherit; cursor: pointer; }
 .leap-check { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; }
 .leap-check input { width: 18px; height: 18px; }
 .nw { white-space: nowrap; }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

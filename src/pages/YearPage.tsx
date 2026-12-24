@@ -68,6 +68,7 @@ export function YearRankingPage({ year }: { year: number }) {
         <Updated />
       </header>
 
+      <h2 className="visually-hidden">{t('12干支の運勢ランキング', '12띠 운세 랭킹')}</h2>
       <ol className="rank-grid static">
         {ranked.map((z) => {
           const zd = ZODIAC[z.branch]
