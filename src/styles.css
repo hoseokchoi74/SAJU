@@ -539,3 +539,14 @@ a.rank-head { text-decoration: none; color: inherit; cursor: pointer; }
 .nw { white-space: nowrap; }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* P1-4 あなたの今日の運勢 */
+.res-block.daily { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 14px; }
+.daily-date { font-weight: 500; letter-spacing: 0; color: var(--ink-soft, #5b5a66); }
+.daily-cats { list-style: none; margin: 8px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 14px; font-size: 13px; }
+.daily-cats li { display: flex; justify-content: space-between; gap: 8px; }
+.daily-cats .stars { font-size: 12px; letter-spacing: 1px; white-space: nowrap; }
+.daily-tag { white-space: nowrap; align-self: center; font-style: normal; font-size: 11px; font-weight: 700; background: var(--gold-soft); border-radius: 4px; padding: 0 6px; margin-right: 6px; }
+.daily-basis { margin-top: 8px; font-size: 12px; color: var(--ink-soft, #5b5a66); }
+.daily-basis summary { cursor: pointer; font-weight: 700; }
+.daily-basis ul { margin: 6px 0; padding-left: 18px; }

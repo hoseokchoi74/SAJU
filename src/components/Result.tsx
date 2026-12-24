@@ -3,6 +3,7 @@ import { fmtDays, texts, ZODIAC } from '../data/content'
 import { useT } from '../lib/i18n'
 import { FORTUNE_YEARS, pathOf } from '../routes'
 import { CalcBasis } from './CalcBasis'
+import { DailyCard } from './DailyCard'
 import { LineCard } from './LineFriend'
 import type { BirthSummary } from '../lib/basis'
 import { BRANCHES, CATEGORIES, ELEMENT_LUCK, STEMS, type Element, type PersonalMonthly, type Pillars } from '../lib/koyomi'
@@ -40,6 +41,8 @@ export function Result({ p, month, birth, monthTabs }: { p: Pillars; month: Pers
           </div>
         ))}
       </div>
+
+      <DailyCard p={p} />
 
       <CalcBasis birth={birth} p={p} />
 

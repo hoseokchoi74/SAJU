@@ -351,28 +351,103 @@ export interface CategoryDays {
   caution: number[]
 }
 
+export interface DayScorePart {
+  kind: 'god' | 'relation' | 'rokuyo' | 'senjitsu' | 'peach'
+  /** 十神名・関係名・六曜名・選日名・'money'(金運の選日)・'peach' */
+  key: string
+  effect: Effect
+}
+
+/**
+ * ある日の5分野スコア(月運の「運勢別の良い日・注意日」と同じ規則)と、その内訳。
+ * s は従来の計算順のまま足し込む(月運の結果を変えない)。parts は表示用の内訳で、s の計算には使わない。
+ */
+export function dayScoreDetail(p: Pillars, d: DayInfo): { s: Effect; parts: DayScorePart[] } {
+  const dayBranch = BRANCHES.indexOf(p.day[1])
+  const peach = [peachBlossom(dayBranch), peachBlossom(BRANCHES.indexOf(p.year[1]))]
+  const b = BRANCHES.indexOf(d.dayPillar[1])
+  const s: Effect = [0, 0, 0, 0, 0]
+  const stemGod = tenGod(p.dayMaster, d.dayPillar[0])
+  GOD_EFFECT[stemGod].forEach((v, i) => (s[i] += v))
+  GOD_EFFECT[tenGod(p.dayMaster, MAIN_STEM[b])].forEach((v, i) => (s[i] += v * 0.5))
+  const rel = branchRelation(dayBranch, b)
+  DAY_BRANCH_EFFECT[rel]?.forEach((v, i) => (s[i] += v))
+  const common = d.rokuyo === '大安' ? 0.3 : d.rokuyo === '仏滅' ? -0.3 : 0
+  s.forEach((_, i) => (s[i] += common + (d.senjitsu.includes('天赦日') ? 0.5 : 0)))
+  const moneyDays: Senjitsu[] = ['一粒万倍日', '寅の日', '巳の日', '己巳の日']
+  const money = d.senjitsu.some((x) => moneyDays.includes(x))
+  if (money) s[0] += 1
+  const isPeach = peach.includes(b)
+  if (isPeach) s[1] += 1
+  if (d.rokuyo === '友引') { s[1] += 0.3; s[4] += 0.3 }
+  if (d.rokuyo === '先勝') s[2] += 0.3
+
+  // ---- 表示用の内訳(同じ規則を分解しただけ) ----
+  const parts: DayScorePart[] = []
+  const god = GOD_EFFECT[stemGod].map((v, i) => v + GOD_EFFECT[tenGod(p.dayMaster, MAIN_STEM[b])][i] * 0.5) as Effect
+  parts.push({ kind: 'god', key: stemGod, effect: god })
+  const re = DAY_BRANCH_EFFECT[rel]
+  if (re) parts.push({ kind: 'relation', key: rel, effect: [...re] as Effect })
+  if (d.rokuyo === '大安' || d.rokuyo === '仏滅') parts.push({ kind: 'rokuyo', key: d.rokuyo, effect: [common, common, common, common, common] })
+  if (d.rokuyo === '友引') parts.push({ kind: 'rokuyo', key: d.rokuyo, effect: [0, 0.3, 0, 0, 0.3] })
+  if (d.rokuyo === '先勝') parts.push({ kind: 'rokuyo', key: d.rokuyo, effect: [0, 0, 0.3, 0, 0] })
+  if (d.senjitsu.includes('天赦日')) parts.push({ kind: 'senjitsu', key: '天赦日', effect: [0.5, 0.5, 0.5, 0.5, 0.5] })
+  if (money) parts.push({ kind: 'senjitsu', key: 'money', effect: [1, 0, 0, 0, 0] })
+  if (isPeach) parts.push({ kind: 'peach', key: 'peach', effect: [0, 1, 0, 0, 0] })
+  return { s, parts }
+}
+
+export interface PersonalDaily {
+  year: number
+  month: number
+  day: number
+  weekday: number
+  dayPillar: string
+  rokuyo: Rokuyo
+  /** 総合運(★2〜5) */
+  overall: number
+  scores: Record<Category, number>
+  parts: DayScorePart[]
+  /** 今日の注目: 加点が最も大きい根拠(なければ null) */
+  topPart: DayScorePart | null
+  /** 注意の根拠: 減点が最も大きい根拠(なければ null) */
+  cautionPart: DayScorePart | null
+  /** 最も点が低い分野(★2以下のときだけ) */
+  cautionCategory: Category | null
+}
+
+const partSum = (e: Effect) => e.reduce((a, b) => a + b, 0)
+
+/** 個人の今日の運勢: 日の点数を月運と同じ ★ 変換(基準3+点数、総合は3を中心に2倍に広げ★2を下限)にする */
+export function getPersonalDaily(p: Pillars, year: number, month: number, day: number): PersonalDaily {
+  const d = getDayInfo(year, month, day)
+  const { s, parts } = dayScoreDetail(p, d)
+  const clamp = (x: number) => Math.min(5, Math.max(1, Math.round(x)))
+  const scores = Object.fromEntries(CATEGORIES.map((c, i) => [c, clamp(3 + s[i])])) as Record<Category, number>
+  const overall = Math.max(2, clamp(3 + (s.reduce((a, b) => a + b, 0) / s.length) * 2))
+  let topPart: DayScorePart | null = null
+  let cautionPart: DayScorePart | null = null
+  for (const x of parts) {
+    const v = partSum(x.effect)
+    if (v > 0 && (!topPart || v > partSum(topPart.effect))) topPart = x
+    if (v < 0 && (!cautionPart || v < partSum(cautionPart.effect))) cautionPart = x
+  }
+  let cautionCategory: Category | null = null
+  CATEGORIES.forEach((c, i) => {
+    if (scores[c] <= 2 && (!cautionCategory || s[i] < s[CATEGORIES.indexOf(cautionCategory)])) cautionCategory = c
+  })
+  return {
+    year, month, day, weekday: d.weekday, dayPillar: d.dayPillar, rokuyo: d.rokuyo,
+    overall, scores, parts, topPart, cautionPart, cautionCategory,
+  }
+}
+
 /**
  * 運勢別の良い日・注意日。日の干支を日干から見た十神と、日支との関係で各日の点数を出し、
  * 上位3日を良い日、下位2日を注意日にする。六曜・選日で少し補正する。
  */
 function categoryDays(p: Pillars, days: DayInfo[]): Record<Category, CategoryDays> {
-  const dayBranch = BRANCHES.indexOf(p.day[1])
-  const peach = [peachBlossom(dayBranch), peachBlossom(BRANCHES.indexOf(p.year[1]))]
-  const scored = days.map((d) => {
-    const b = BRANCHES.indexOf(d.dayPillar[1])
-    const s: Effect = [0, 0, 0, 0, 0]
-    GOD_EFFECT[tenGod(p.dayMaster, d.dayPillar[0])].forEach((v, i) => (s[i] += v))
-    GOD_EFFECT[tenGod(p.dayMaster, MAIN_STEM[b])].forEach((v, i) => (s[i] += v * 0.5))
-    DAY_BRANCH_EFFECT[branchRelation(dayBranch, b)]?.forEach((v, i) => (s[i] += v))
-    const common = d.rokuyo === '大安' ? 0.3 : d.rokuyo === '仏滅' ? -0.3 : 0
-    s.forEach((_, i) => (s[i] += common + (d.senjitsu.includes('天赦日') ? 0.5 : 0)))
-    const moneyDays: Senjitsu[] = ['一粒万倍日', '寅の日', '巳の日', '己巳の日']
-    if (d.senjitsu.some((x) => moneyDays.includes(x))) s[0] += 1
-    if (peach.includes(b)) s[1] += 1
-    if (d.rokuyo === '友引') { s[1] += 0.3; s[4] += 0.3 }
-    if (d.rokuyo === '先勝') s[2] += 0.3
-    return { day: d.day, s }
-  })
+  const scored = days.map((d) => ({ day: d.day, s: dayScoreDetail(p, d).s }))
 
   return Object.fromEntries(
     CATEGORIES.map((c, i) => {
