@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "test": "node --test tests/koyomi.test.mjs tests/line.test.mjs tests/date.test.mjs tests/verify.test.mjs tests/basis.test.mjs tests/external.test.mjs tests/lunar.test.mjs tests/daily.test.mjs tests/purpose.test.mjs",
+    "test": "node --test tests/koyomi.test.mjs tests/line.test.mjs tests/date.test.mjs tests/verify.test.mjs tests/basis.test.mjs tests/external.test.mjs tests/lunar.test.mjs tests/daily.test.mjs tests/purpose.test.mjs tests/flow.test.mjs",
     "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview"
   },

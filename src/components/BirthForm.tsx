@@ -17,6 +17,7 @@ export function BirthForm({ onPillars }: { onPillars?: (p: Pillars | null) => vo
   const [d, setD] = useState(1)
   const [h, setH] = useState(-1)
   const [pref, setPref] = useState(12) // 東京都
+  const [gender, setGender] = useState<'' | 'M' | 'F'>('')
   const [lateZi, setLateZi] = useState<'yaja' | 'jo'>('yaja')
   const [result, setResult] = useState<{ p: Pillars; birth: BirthSummary } | null>(null)
   const [next, setNext] = useState(false) // false=今月, true=来月
@@ -72,6 +73,7 @@ export function BirthForm({ onPillars }: { onPillars?: (p: Pillars | null) => vo
       prefecture: PREFECTURES[pref][0],
       longitude: PREFECTURES[pref][1],
       lateZi: h === 23 ? lateZi : undefined,
+      gender: gender || undefined,
     }
     let p: Pillars
     try {
@@ -136,6 +138,16 @@ export function BirthForm({ onPillars }: { onPillars?: (p: Pillars | null) => vo
             {PREFECTURES.map(([ja, , ko], i) => (
               <option key={ja} value={i}>{t(ja, ko)}</option>
             ))}
+          </select>
+        </label>
+      </div>
+      <div className="field-row">
+        <label>
+          <span>{t('性別(大運の計算にだけ使います・任意)', '성별(대운 계산에만 사용·선택)')}</span>
+          <select value={gender} onChange={(e) => setGender(e.target.value as '' | 'M' | 'F')}>
+            <option value="">{t('回答しない', '답하지 않음')}</option>
+            <option value="M">{t('男性', '남성')}</option>
+            <option value="F">{t('女性', '여성')}</option>
           </select>
         </label>
       </div>

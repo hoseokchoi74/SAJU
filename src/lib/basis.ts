@@ -15,6 +15,8 @@ export interface BirthSummary {
   lunar?: { year: number; month: number; day: number; leap: boolean }
   /** 23時台の方式。未指定は夜子時(yaja) */
   lateZi?: 'yaja' | 'jo'
+  /** 大運の順行・逆行に使う。未入力なら大運は出さない(表示用。四柱の計算には使わない) */
+  gender?: 'M' | 'F'
 }
 
 export interface Correction {

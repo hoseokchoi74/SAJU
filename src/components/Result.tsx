@@ -1,12 +1,15 @@
 import { bank } from '../data/bank'
+import { STAGE_KO } from '../data/flow'
 import { fmtDays, texts, ZODIAC } from '../data/content'
 import { useT } from '../lib/i18n'
 import { FORTUNE_YEARS, hasMonth, pathOf } from '../routes'
 import { CalcBasis } from './CalcBasis'
 import { DailyCard } from './DailyCard'
+import { FlowBlock } from './FlowBlock'
 import { LineCard } from './LineFriend'
 import { PillarGuide } from './PillarGuide'
 import type { BirthSummary } from '../lib/basis'
+import { twelveStage } from '../lib/flow'
 import { BRANCH_ELEMENT, BRANCHES, CATEGORIES, ELEMENT_LUCK, STEM_ELEMENT, STEMS, type Element, type PersonalMonthly, type Pillars } from '../lib/koyomi'
 
 const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n)
@@ -34,6 +37,7 @@ export function Result({ p, month, birth, monthTabs }: { p: Pillars; month: Pers
     [pathOf({ page: 'year', year: lastYear }), `${lastYear}年 干支別の年間運勢(12干支)`, `${lastYear}년 띠별 연간 운세(12간지)`],
     [pathOf({ page: 'kichijitsu', year: lastYear }), `${lastYear}年の開運日カレンダー`, `${lastYear}년 개운일 달력`],
   ]
+  const stageLabel = (s: string) => (lang === 'ko' ? STAGE_KO[s as keyof typeof STAGE_KO] : s)
   const seed = STEMS.indexOf(p.dayMaster) + month.month
 
   return (
@@ -49,6 +53,7 @@ export function Result({ p, month, birth, monthTabs }: { p: Pillars; month: Pers
             <span>{label}{t('柱', '주')}</span>
             <b className="stem" style={pl === '—' ? undefined : { color: INK[STEM_ELEMENT[STEMS.indexOf(pl[0])]] }}>{pl[0]}</b>
             <b className="branch" style={pl === '—' ? undefined : { color: INK[BRANCH_ELEMENT[BRANCHES.indexOf(pl[1])]] }}>{pl[1] ?? ''}</b>
+            {pl !== '—' && <small className="stage">{stageLabel(twelveStage(p.dayMaster, pl[1]))}</small>}
           </div>
         ))}
       </div>
@@ -87,6 +92,8 @@ export function Result({ p, month, birth, monthTabs }: { p: Pillars; month: Pers
           ))}
         </div>
       </div>
+
+      <FlowBlock p={p} birth={birth} />
 
       {monthTabs && (
         <div className="tabs small" role="tablist" aria-label={t('表示する月', '표시할 달')}>
