@@ -33,15 +33,18 @@ export function Root({ path }: { path: string }) {
 
   return (
     <LangProvider value={lang}>
-      <Layout path={pathOf(route)}>
+      <Layout
+        path={pathOf(route)}
+        langSwitch={
+          review && (
+            <button type="button" className="lang-btn" onClick={switchLang} aria-label="表示言語の切り替え(検討用)">
+              {lang === 'ja' ? '한국어' : '日本語'}
+            </button>
+          )
+        }
+      >
         <Page route={route} />
       </Layout>
-      {review && (
-        <button className="lang-toggle" onClick={switchLang} aria-label="表示言語の切り替え(検討用)">
-          <span className="lang-tag">{lang === 'ja' ? 'JA' : 'KO'}</span>
-          {lang === 'ja' ? '한국어로 보기' : '日本語に戻す'}
-        </button>
-      )}
     </LangProvider>
   )
 }

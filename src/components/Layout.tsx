@@ -3,7 +3,7 @@ import { useT } from '../lib/i18n'
 import { currentLinks, FORTUNE_YEARS, pathOf } from '../routes'
 import { LineLink } from './LineFriend'
 
-export function Layout({ path, children }: { path: string; children: ReactNode }) {
+export function Layout({ path, children, langSwitch }: { path: string; children: ReactNode; langSwitch?: ReactNode }) {
   const { t } = useT()
   const [menuOpen, setMenuOpen] = useState(false)
   const links = currentLinks()
@@ -48,6 +48,7 @@ export function Layout({ path, children }: { path: string; children: ReactNode }
             <a href={links.rokuyo} aria-current={current(path.startsWith('/rokuyo/'))}>{t('六曜カレンダー', '육요 달력')}</a>
             <a className="nav-cta" href="/#form">{t('無料で鑑定', '무료 감정')}</a>
           </nav>
+          {langSwitch}
         </div>
       </header>
 

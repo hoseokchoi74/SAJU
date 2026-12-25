@@ -324,14 +324,15 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; line-height: 1.35; mar
 }
 
 /* ---------- 検討用 言語切り替え ---------- */
-.lang-toggle {
-  position: fixed; right: 16px; bottom: 16px; z-index: 50;
-  display: flex; align-items: center; gap: 8px;
-  padding: 10px 16px 10px 10px; border: 0; border-radius: 999px;
-  background: var(--ink); color: #fff; font-size: 14px; font-weight: 700;
-  box-shadow: 0 6px 20px rgba(30, 41, 68, 0.3); cursor: pointer;
+.lang-btn {
+  flex: none; margin-left: 16px; padding: 6px 14px; border: 1px solid var(--ink); border-radius: 999px;
+  background: #fff; color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer;
 }
-.lang-tag { background: var(--shu); border-radius: 999px; padding: 2px 8px; font-size: 11px; letter-spacing: 0.05em; }
+.lang-btn:hover { background: var(--ink); color: #fff; }
+@media (max-width: 960px) {
+  .lang-btn { order: 2; margin-left: auto; margin-right: 4px; }
+  .menu-btn { order: 3; }
+}
 :lang(ko) body, html[lang='ko'] body { word-break: keep-all; }
 
 /* ---------- 注目運・開運日 / 個人結果 ---------- */

@@ -12,8 +12,19 @@ export function useT() {
 }
 
 // 事前レンダリング(サーバー)では window がないので常に false。クライアントではマウント後に判定する。
-export const reviewEnabled = () =>
-  typeof window !== 'undefined' && (import.meta.env.DEV || new URLSearchParams(window.location.search).has('review'))
+// 一度 ?review 付きで開けば、このブラウザではほかのページでもボタンが出る(?review=off で解除)
+export const reviewEnabled = () => {
+  if (typeof window === 'undefined') return false
+  if (import.meta.env.DEV) return true
+  try {
+    const q = new URLSearchParams(window.location.search).get('review')
+    if (q === 'off') localStorage.removeItem('koyomi-review')
+    else if (q !== null) localStorage.setItem('koyomi-review', '1')
+    return q !== 'off' && localStorage.getItem('koyomi-review') === '1'
+  } catch {
+    return new URLSearchParams(window.location.search).has('review')
+  }
+}
 
 const KEY = 'koyomi-lang'
 export function loadLang(): Lang {
