@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { PREFECTURES } from '../data/content'
 import { useT } from '../lib/i18n'
 import { todayJst } from '../lib/jst'
@@ -10,7 +10,7 @@ import { Result } from './Result'
 const years = Array.from({ length: 2026 - 1930 + 1 }, (_, i) => 2026 - i)
 const range = (n: number, from = 1) => Array.from({ length: n }, (_, i) => i + from)
 
-export function BirthForm() {
+export function BirthForm({ onPillars }: { onPillars?: (p: Pillars | null) => void } = {}) {
   const { t } = useT()
   const [y, setY] = useState(1990)
   const [m, setM] = useState(1)
@@ -20,6 +20,8 @@ export function BirthForm() {
   const [lateZi, setLateZi] = useState<'yaja' | 'jo'>('yaja')
   const [result, setResult] = useState<{ p: Pillars; birth: BirthSummary } | null>(null)
   const [next, setNext] = useState(false) // false=今月, true=来月
+  // 結果の四柱をホームの「目的別 開運日」へ渡す(ブラウザ内のみ。保存・送信はしない)
+  useEffect(() => { onPillars?.(result?.p ?? null) }, [result, onPillars])
 
   const [error, setError] = useState<'future' | 'calc' | 'lunar' | null>(null)
 

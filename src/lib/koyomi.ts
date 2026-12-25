@@ -339,7 +339,7 @@ const DAY_BRANCH_EFFECT: Partial<Record<Relation, Effect>> = {
 const MAIN_STEM = '癸己甲乙戊丙丁己庚辛戊壬'
 
 /** 桃花(咸池): 三合の組ごとに決まる支 */
-function peachBlossom(b: number): number {
+export function peachBlossom(b: number): number {
   if ([8, 0, 4].includes(b)) return 9 // 申子辰 → 酉
   if ([2, 6, 10].includes(b)) return 3 // 寅午戌 → 卯
   if ([5, 9, 1].includes(b)) return 6 // 巳酉丑 → 午

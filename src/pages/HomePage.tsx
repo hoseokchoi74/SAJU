@@ -3,11 +3,12 @@ import { BirthForm } from '../components/BirthForm'
 import { Faq } from '../components/Faq'
 import { LineBand } from '../components/LineFriend'
 import { KaiunCalendar } from '../components/KaiunCalendar'
+import { PurposeDays } from '../components/PurposeDays'
 import { Ranking } from '../components/Ranking'
 import { TodayCard } from '../components/TodayCard'
 import { useT } from '../lib/i18n'
 import { todayJst } from '../lib/jst'
-import { getDayInfo, type DayInfo } from '../lib/koyomi'
+import { getDayInfo, type DayInfo, type Pillars } from '../lib/koyomi'
 import { FORTUNE_YEARS, pathOf } from '../routes'
 
 // トップはビルド時に事前レンダリングする(AIクローラーなどJSを実行しない読み手にも本文が届くように)。
@@ -19,6 +20,7 @@ export function HomePage() {
     const now = todayJst()
     setToday(getDayInfo(now.year, now.month, now.day))
   }, [])
+  const [pillars, setPillars] = useState<Pillars | null>(null)
   const year = FORTUNE_YEARS[FORTUNE_YEARS.length - 1]
 
   return (
@@ -50,7 +52,7 @@ export function HomePage() {
             {today ? <TodayCard info={today} /> : <div className="today-card placeholder" aria-hidden />}
           </div>
           <div className="hero-form" id="form">
-            <BirthForm />
+            <BirthForm onPillars={setPillars} />
             <ul className="result-guide" aria-label={t('鑑定でわかること', '감정으로 알 수 있는 것')}>
               <li>{t('四柱(年・月・日・時)と五行のバランス', '사주(연·월·일·시)와 오행의 균형')}</li>
               <li>{t('今月・来月の運勢と、開運日・注意日', '이달·다음 달의 운세와 개운일·주의일')}</li>
@@ -71,6 +73,8 @@ export function HomePage() {
       {today && <Ranking today={today} />}
 
       {today && <KaiunCalendar today={today} />}
+
+      {today && <PurposeDays p={pillars} />}
 
       <section className="section about" id="about">
         <div className="wrap">

@@ -550,3 +550,22 @@ a.rank-head { text-decoration: none; color: inherit; cursor: pointer; }
 .daily-basis { margin-top: 8px; font-size: 12px; color: var(--ink-soft, #5b5a66); }
 .daily-basis summary { cursor: pointer; font-weight: 700; }
 .daily-basis ul { margin: 6px 0; padding-left: 18px; }
+
+/* P1-5 目的別 開運日 */
+.pd-filters { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 10px 0 4px; }
+.pd-mode { font-size: 12.5px; color: var(--ink-soft, #5b5a66); margin: 8px 0 4px; }
+.pd-sub { font-family: var(--serif); font-size: 16px; margin: 18px 0 8px; }
+.pd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pd-item { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.pd-item.bad { background: transparent; }
+.pd-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+.pd-head b { font-family: var(--serif); font-size: 16px; }
+.pd-rk { font-size: 12px; background: var(--gold-soft); border-radius: 4px; padding: 0 8px; }
+.pd-tier { margin-left: auto; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.pd-reasons { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+.pd-empty { font-size: 13.5px; color: var(--ink-soft, #5b5a66); }
+.pd-note { font-size: 13px; margin: 14px 0 4px; }
+#purpose .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+#purpose .tabs.small { justify-content: flex-start; margin-top: 0; }
+#purpose .tab { flex: none; width: auto; white-space: nowrap; writing-mode: horizontal-tb; padding: 8px 14px; }
+#purpose .tabs.small .tab { padding: 6px 12px; font-size: 13px; }
