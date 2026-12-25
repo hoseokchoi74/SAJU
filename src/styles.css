@@ -323,6 +323,12 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; line-height: 1.35; mar
   .line-inner { flex-direction: column; text-align: center; }
 }
 
+/* 相性診断 */
+@media (min-width: 961px) and (max-width: 1180px) { .nav { gap: 16px; } .nav-cta { padding: 8px 14px; } }
+.person-fields { border: 1px solid var(--line); border-radius: 12px; margin: 0 0 14px; padding: 12px 14px 4px; min-width: 0; }
+.person-fields legend { font-weight: 700; padding: 0 8px; font-family: var(--serif); }
+.aisho-pillars { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink-soft); margin: 6px 0 0; }
+
 /* 干支別の運勢別ランキング */
 .cat-tabs { justify-content: center; flex-wrap: wrap; margin: 0 0 14px; }
 .cat-note { font-size: 12px; color: var(--ink-faint); text-align: center; margin: 0 0 10px; }

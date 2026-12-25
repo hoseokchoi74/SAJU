@@ -44,6 +44,7 @@ export function Layout({ path, children, langSwitch }: { path: string; children:
             <a href="/#today">{t('今日の運勢', '오늘의 운세')}</a>
             <a href={yearHref} aria-current={current(/^\/(unsei|eto\/[a-z]+)\/\d{4}$/.test(path))}>{t(`${year}年の運勢`, `${year}년 운세`)}</a>
             <a href={links.unsei} aria-current={current(/^\/(unsei|eto\/[a-z]+)\/\d{4}-\d{2}$/.test(path))}>{t('干支別の運勢', '띠별 운세')}</a>
+            <a href="/aisho" aria-current={current(path === '/aisho')}>{t('相性診断', '궁합 진단')}</a>
             <a href={links.kichijitsu} aria-current={current(path.startsWith('/kichijitsu/'))}>{t('吉日カレンダー', '길일 달력')}</a>
             <a href={links.rokuyo} aria-current={current(path.startsWith('/rokuyo/'))}>{t('六曜カレンダー', '육요 달력')}</a>
             <a className="nav-cta" href="/#form">{t('無料で鑑定', '무료 감정')}</a>

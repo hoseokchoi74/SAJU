@@ -51,6 +51,7 @@ export const hasMonth = (ym: YM) => monthList().some((m) => m.year === ym.year &
 export type Route =
   | { page: 'home' }
   | { page: 'about' }
+  | { page: 'aisho' }
   | { page: 'kichijitsu'; year: number }
   | { page: 'rokuyo'; year: number }
   | { page: 'unsei'; ym: YM }
@@ -65,6 +66,8 @@ export function pathOf(r: Route): string {
       return '/'
     case 'about':
       return '/about'
+    case 'aisho':
+      return '/aisho'
     case 'kichijitsu':
       return `/kichijitsu/${r.year}`
     case 'rokuyo':
@@ -86,6 +89,7 @@ export function resolve(path: string): Route {
   const p = path.replace(/\.html$/, '').replace(/\/+$/, '') || '/'
   if (p === '/') return { page: 'home' }
   if (p === '/about') return { page: 'about' }
+  if (p === '/aisho') return { page: 'aisho' }
   let m = p.match(/^\/(kichijitsu|rokuyo)\/(\d{4})$/)
   if (m && YEARS.includes(+m[2])) return { page: m[1] as 'kichijitsu' | 'rokuyo', year: +m[2] }
   m = p.match(/^\/unsei\/(\d{4})-(\d{2})$/)
@@ -102,7 +106,7 @@ export function resolve(path: string): Route {
 
 /** 事前レンダリングするページ(トップは日付に依存する部分だけクライアントで描画) */
 export function staticRoutes(): Route[] {
-  const out: Route[] = [{ page: 'home' }, { page: 'about' }]
+  const out: Route[] = [{ page: 'home' }, { page: 'about' }, { page: 'aisho' }]
   for (const year of YEARS) out.push({ page: 'kichijitsu', year }, { page: 'rokuyo', year })
   for (const year of FORTUNE_YEARS) {
     out.push({ page: 'year', year })
@@ -164,6 +168,12 @@ export function metaOf(r: Route): Meta {
         canonical,
       }
     }
+    case 'aisho':
+      return {
+        title: '相性診断｜二人の生年月日でわかる韓国式四柱推命の相性｜こよみサジュ',
+        description: '二人の生年月日から、日干・日支・生まれ年の干支・五行のバランスを見て、気持ちの通じやすさ・暮らしのリズム・価値観・補い合いを診断。恋人・夫婦と仕事・友人の相性を無料で。',
+        canonical,
+      }
     case 'about':
       return {
         title: 'こよみサジュとは｜計算方法・暦データの出典｜こよみサジュ',

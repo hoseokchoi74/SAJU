@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Layout } from './components/Layout'
 import { loadLang, LangProvider, reviewEnabled, saveLang, useT, type Lang } from './lib/i18n'
 import { AboutPage } from './pages/AboutPage'
+import { AishoPage } from './pages/AishoPage'
 import { EtoPage } from './pages/EtoPage'
 import { HomePage } from './pages/HomePage'
 import { KichijitsuPage } from './pages/KichijitsuPage'
@@ -55,6 +56,8 @@ function Page({ route }: { route: Route }) {
       return <HomePage />
     case 'about':
       return <AboutPage />
+    case 'aisho':
+      return <AishoPage />
     case 'kichijitsu':
       return <KichijitsuPage year={route.year} />
     case 'rokuyo':
