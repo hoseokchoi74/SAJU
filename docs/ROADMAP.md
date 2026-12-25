@@ -43,7 +43,7 @@ Claude에게 **"다음 단계 진행해줘"** 라고 하면 위에서부터 첫 
 ## Phase 5 — LINE
 - [ ] 현재 발송 운영 여부·요금제 확인
 - [x] 공통 운세·길일 알림 자동발송 코드(앞당겨 진행)
-- [ ] Vercel에 `LINE_CHANNEL_ACCESS_TOKEN` 설정 → dry run 확인 → 실제 발송 시작
+- [ ] **[2027-01 말] 새 LINE 공식 계정 개설 → 토큰·링크 교체 → 발송 시작.** 현재 계정(@158rpopc)은 개설 시 서비스 대상 국가가 일본·태국·대만·인도네시아가 아니어서 **2027-04-30 종료**(LINE 공지 2026-11-25). 새 규격 계정은 2027년 1월 말쯤 개설 가능, 대상 국가를 일본으로 지정(소유자 소재지 South Korea는 허용 목록에 있음). 친구·설정·이력은 이전되지 않음(현재 친구 1명). 순서: ① 새 계정 개설 ② 프로바이더 koyomisaju에 Messaging API 연결 ③ 채널 액세스 토큰(장기) 발급 → Vercel `LINE_CHANNEL_ACCESS_TOKEN`(Production, Sensitive) → 재배포 ④ `?dry=1` 확인 ⑤ `src/config.ts`의 `LINE_ADD_URL`을 새 URL로 바꾸고 `LINE_ADD_OPEN = true` ⑥ 첫 발송 로그 확인. 그때까지 LINE 버튼은 "준비 중" 안내를 표시하고 QR은 숨김. 12/27·1/1 발송은 토큰이 없어 나가지 않음(영향 없음)
 
 ## Phase 6 — 수익화
 - [ ] 개인정보 처리방침·이용약관(일본어)

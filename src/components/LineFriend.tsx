@@ -1,13 +1,61 @@
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import qrcode from 'qrcode-generator'
-import { LINE_ADD_URL } from '../config'
+import { LINE_ADD_OPEN, LINE_ADD_URL } from '../config'
 import { useT } from '../lib/i18n'
+
+/** 友だち追加の準備中案内(LINE_ADD_OPEN が false のときだけ出す) */
+function LineNotice({ onClose }: { onClose: () => void }) {
+  const { t } = useT()
+  const ref = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    ref.current?.focus()
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', esc)
+    return () => window.removeEventListener('keydown', esc)
+  }, [onClose])
+  return createPortal(
+    <div className="line-notice-back" onClick={onClose}>
+      <div className="line-notice" role="dialog" aria-modal="true" aria-labelledby="line-notice-title" onClick={(e) => e.stopPropagation()}>
+        <h2 id="line-notice-title">{t('LINEの友だち追加は準備中です', 'LINE 친구 추가는 준비 중입니다')}</h2>
+        <p>
+          {t(
+            'LINE公式アカウントの仕様変更にともない、新しいアカウントを準備しています。友だち追加は、2027年1月末ごろ(予定)に再開します。',
+            'LINE 공식 계정의 사양 변경에 따라 새 계정을 준비하고 있습니다. 친구 추가는 2027년 1월 말경(예정)에 재개합니다.',
+          )}
+        </p>
+        <p>
+          {t(
+            '今日の運勢・干支別ランキング・開運カレンダーは、このサイトでいつでもご覧いただけます。',
+            '오늘의 운세·띠별 랭킹·개운 달력은 이 사이트에서 언제든 보실 수 있습니다.',
+          )}
+        </p>
+        <button ref={ref} type="button" className="btn-sub" onClick={onClose}>
+          {t('閉じる', '닫기')}
+        </button>
+      </div>
+    </div>,
+    document.body,
+  )
+}
 
 /** LINE公式の「友だち追加」ボタン(LINE のブランドガイドラインに沿って公式画像を使う) */
 function AddButton() {
+  const [open, setOpen] = useState(false)
+  const img = <img src="https://scdn.line-apps.com/n/line_add_friends/btn/ja.png" alt="友だち追加" height={36} width={116} />
+  if (LINE_ADD_OPEN)
+    return (
+      <a className="line-add" href={LINE_ADD_URL} target="_blank" rel="noopener">
+        {img}
+      </a>
+    )
   return (
-    <a className="line-add" href={LINE_ADD_URL} target="_blank" rel="noopener">
-      <img src="https://scdn.line-apps.com/n/line_add_friends/btn/ja.png" alt="友だち追加" height={36} width={116} />
-    </a>
+    <>
+      <button type="button" className="line-add" onClick={() => setOpen(true)}>
+        {img}
+      </button>
+      {open && <LineNotice onClose={() => setOpen(false)} />}
+    </>
   )
 }
 
@@ -41,10 +89,12 @@ export function LineBand() {
             <AddButton />
           </div>
         </div>
-        <div className="line-qr-box">
-          <Qr />
-          <small>{t('スマホで読み取り', '휴대폰으로 스캔')}</small>
-        </div>
+        {LINE_ADD_OPEN && (
+          <div className="line-qr-box">
+            <Qr />
+            <small>{t('スマホで読み取り', '휴대폰으로 스캔')}</small>
+          </div>
+        )}
       </div>
     </section>
   )
@@ -76,10 +126,28 @@ export function LineCard({ context }: { context: 'result' | 'page' }) {
 /** フッター用のテキストリンク */
 export function LineLink() {
   const { t } = useT()
+  const [open, setOpen] = useState(false)
   if (!LINE_ADD_URL) return null
+  const label = t('LINE公式アカウント', 'LINE 공식 계정')
+  if (LINE_ADD_OPEN)
+    return (
+      <a href={LINE_ADD_URL} target="_blank" rel="noopener">
+        {label}
+      </a>
+    )
   return (
-    <a href={LINE_ADD_URL} target="_blank" rel="noopener">
-      {t('LINE公式アカウント', 'LINE 공식 계정')}
-    </a>
+    <>
+      <a
+        href="#line"
+        role="button"
+        onClick={(e) => {
+          e.preventDefault()
+          setOpen(true)
+        }}
+      >
+        {label}
+      </a>
+      {open && <LineNotice onClose={() => setOpen(false)} />}
+    </>
   )
 }
