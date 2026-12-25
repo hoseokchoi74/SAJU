@@ -1,7 +1,7 @@
 import { bank } from '../data/bank'
 import { fmtDays, texts, ZODIAC } from '../data/content'
 import { useT } from '../lib/i18n'
-import { FORTUNE_YEARS, pathOf } from '../routes'
+import { FORTUNE_YEARS, hasMonth, pathOf } from '../routes'
 import { CalcBasis } from './CalcBasis'
 import { DailyCard } from './DailyCard'
 import { LineCard } from './LineFriend'
@@ -26,6 +26,14 @@ export function Result({ p, month, birth, monthTabs }: { p: Pillars; month: Pers
   const lucky = month.luckyElement
   const item = bk.luckyItem(lucky)
   // 同じ日干でも月ごと・運勢ごとに文が変わるように
+  const lastYear = FORTUNE_YEARS[FORTUNE_YEARS.length - 1]
+  const ym = { year: month.year, month: month.month }
+  const related: [string, string, string][] = [
+    [pathOf({ page: 'etoYear', branch: BRANCHES.indexOf(p.year[1]), year: lastYear }), `${zodiac.kanji}年(${zodiac.animal})の${lastYear}年運勢`, `${zodiac.ko}의 ${lastYear}년 운세`],
+    ...(hasMonth(ym) ? ([[pathOf({ page: 'eto', branch: BRANCHES.indexOf(p.year[1]), ym }), `${zodiac.kanji}年の${month.month}月の運勢`, `${zodiac.ko}의 ${month.month}월 운세`]] as [string, string, string][]) : []),
+    [pathOf({ page: 'year', year: lastYear }), `${lastYear}年 干支別の年間運勢(12干支)`, `${lastYear}년 띠별 연간 운세(12간지)`],
+    [pathOf({ page: 'kichijitsu', year: lastYear }), `${lastYear}年の開運日カレンダー`, `${lastYear}년 개운일 달력`],
+  ]
   const seed = STEMS.indexOf(p.dayMaster) + month.month
 
   return (
@@ -152,14 +160,16 @@ export function Result({ p, month, birth, monthTabs }: { p: Pillars; month: Pers
         </div>
       </dl>
 
-      <p className="section-more">
-        <a href={pathOf({ page: 'year', year: FORTUNE_YEARS[FORTUNE_YEARS.length - 1] })}>
-          {t(
-            `${FORTUNE_YEARS[FORTUNE_YEARS.length - 1]}年の干支別の年間運勢を見る`,
-            `${FORTUNE_YEARS[FORTUNE_YEARS.length - 1]}년 띠별 연간 운세 보기`,
-          )} →
-        </a>
-      </p>
+      <nav className="res-block related" aria-label={t('関連ページ', '관련 페이지')}>
+        <p className="res-label">{t('あわせて読む', '함께 보기')}</p>
+        <ul>
+          {related.map(([href, ja, ko]) => (
+            <li key={href}>
+              <a href={href}>{t(ja, ko)} →</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <LineCard context="result" />
 
