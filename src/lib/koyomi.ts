@@ -10,8 +10,8 @@ export type Rokuyo = (typeof ROKUYO)[number]
 
 export type Element = '木' | '火' | '土' | '金' | '水'
 const ELEMENTS: Element[] = ['木', '火', '土', '金', '水']
-const STEM_ELEMENT: Element[] = ['木', '木', '火', '火', '土', '土', '金', '金', '水', '水']
-const BRANCH_ELEMENT: Element[] = ['水', '土', '木', '木', '土', '火', '火', '土', '金', '金', '土', '水']
+export const STEM_ELEMENT: Element[] = ['木', '木', '火', '火', '土', '土', '金', '金', '水', '水']
+export const BRANCH_ELEMENT: Element[] = ['水', '土', '木', '木', '土', '火', '火', '土', '金', '金', '土', '水']
 
 export const ELEMENT_LUCK: Record<Element, { color: string; colorName: string; direction: string }> = {
   木: { color: '#3f8f5a', colorName: 'グリーン', direction: '東' },

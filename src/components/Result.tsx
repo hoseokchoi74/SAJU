@@ -5,10 +5,13 @@ import { FORTUNE_YEARS, pathOf } from '../routes'
 import { CalcBasis } from './CalcBasis'
 import { DailyCard } from './DailyCard'
 import { LineCard } from './LineFriend'
+import { PillarGuide } from './PillarGuide'
 import type { BirthSummary } from '../lib/basis'
-import { BRANCHES, CATEGORIES, ELEMENT_LUCK, STEMS, type Element, type PersonalMonthly, type Pillars } from '../lib/koyomi'
+import { BRANCH_ELEMENT, BRANCHES, CATEGORIES, ELEMENT_LUCK, STEM_ELEMENT, STEMS, type Element, type PersonalMonthly, type Pillars } from '../lib/koyomi'
 
 const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n)
+// 文字色用(金は薄いグレーだと読みにくいので少し濃くする)
+const INK: Record<Element, string> = { ...Object.fromEntries((['木','火','土','金','水'] as Element[]).map((e) => [e, ELEMENT_LUCK[e].color])), 金: '#8a8578', 土: '#a87d1f' } as Record<Element, string>
 const ELEMENT_ORDER: Element[] = ['木', '火', '土', '金', '水']
 
 export function Result({ p, month, birth, monthTabs }: { p: Pillars; month: PersonalMonthly; birth: BirthSummary; monthTabs?: { next: boolean; onChange: (next: boolean) => void; flag: boolean } }) {
@@ -36,11 +39,12 @@ export function Result({ p, month, birth, monthTabs }: { p: Pillars; month: Pers
         ].map(([label, pl], i) => (
           <div key={i} className={i === 1 ? 'pillar main' : 'pillar'}>
             <span>{label}{t('柱', '주')}</span>
-            <b>{pl[0]}</b>
-            <b>{pl[1] ?? ''}</b>
+            <b className="stem" style={pl === '—' ? undefined : { color: INK[STEM_ELEMENT[STEMS.indexOf(pl[0])]] }}>{pl[0]}</b>
+            <b className="branch" style={pl === '—' ? undefined : { color: INK[BRANCH_ELEMENT[BRANCHES.indexOf(pl[1])]] }}>{pl[1] ?? ''}</b>
           </div>
         ))}
       </div>
+      <PillarGuide />
 
       <DailyCard p={p} />
 
