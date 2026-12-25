@@ -1,5 +1,7 @@
 import { bank } from '../data/bank'
 import { birthYears, fmtDays, texts, ZODIAC } from '../data/content'
+import { useState } from 'react'
+import { CategoryList, CategoryTabs, type RankView } from '../components/CategoryRank'
 import { Faq, Updated } from '../components/Faq'
 import { Breadcrumb } from '../components/Layout'
 import { LineCard } from '../components/LineFriend'
@@ -13,6 +15,7 @@ export function UnseiPage({ ym }: { ym: YM }) {
   const { lang, t } = useT()
   const tx = texts(lang)
   const bk = bank(lang)
+  const [view, setView] = useState<RankView>('all')
   const data = getZodiacMonthly(ym.year, ym.month)
   const ranked = [...data.list].sort((a, b) => a.rank - b.rank)
   const best = getMonthDays(ym.year, ym.month).filter((d) => d.luck === 'best' || d.senjitsu.includes('天赦日'))
@@ -45,6 +48,9 @@ export function UnseiPage({ ym }: { ym: YM }) {
       )}
 
       <h2 className="visually-hidden">{t('12干支の運勢ランキング', '12띠 운세 랭킹')}</h2>
+      <CategoryTabs value={view} onChange={setView} />
+      {view !== 'all' && <CategoryList ym={ym} category={view} />}
+      {view === 'all' && (
       <ol className="rank-grid static">
         {ranked.map((z) => {
           const zd = ZODIAC[z.branch]
@@ -84,6 +90,7 @@ export function UnseiPage({ ym }: { ym: YM }) {
           )
         })}
       </ol>
+      )}
 
       <Faq route={{ page: 'unsei', ym }} />
 

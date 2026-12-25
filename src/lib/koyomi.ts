@@ -524,6 +524,51 @@ export function getPersonalMonthly(p: Pillars, year: number, month: number, from
   }
 }
 
+// ---- 干支別の運勢別ランキング(P3-2 / D8) ----
+
+export interface ZodiacCategoryRow {
+  branch: number
+  /** 運勢別の点数(丸め前)と★(下限2) */
+  raw: Record<Category, number>
+  stars: Record<Category, number>
+  rank: Record<Category, number>
+  /** 根拠: 月干の十神 / 月支と干支の関係 / 月支が桃花か */
+  theme: TenGod
+  relation: Relation
+  peach: boolean
+}
+
+/**
+ * 指定月の干支別・運勢別ランキング。個人の月運と同じ表(GOD_EFFECT・DAY_BRANCH_EFFECT・桃花)を使い、
+ * 干支には天干がないのでその支の本気(MAIN_STEM)を日干の代わりにする。身強・身弱の補正は四柱全体が要るので使わない。
+ */
+export function getZodiacCategoryRanking(year: number, month: number): ZodiacCategoryRow[] {
+  const monthPillar = getGapja(year, month, 15).monthPillarHanja
+  const mBranch = BRANCHES.indexOf(monthPillar[1])
+  const overall = getZodiacMonthly(year, month).list
+  const rows = Array.from({ length: 12 }, (_, b) => {
+    const proxy = MAIN_STEM[b]
+    const theme = tenGod(proxy, monthPillar[0])
+    const branchGod = tenGod(proxy, MAIN_STEM[mBranch])
+    const relation = branchRelation(b, mBranch)
+    const s: Effect = [3, 3, 3, 3, 3]
+    GOD_EFFECT[theme].forEach((v, i) => (s[i] += v))
+    GOD_EFFECT[branchGod].forEach((v, i) => (s[i] += v * 0.5))
+    DAY_BRANCH_EFFECT[relation]?.forEach((v, i) => (s[i] += v))
+    const peach = mBranch === peachBlossom(b)
+    if (peach) s[1] += 1
+    const raw = Object.fromEntries(CATEGORIES.map((c, i) => [c, s[i]])) as Record<Category, number>
+    const stars = Object.fromEntries(CATEGORIES.map((c, i) => [c, Math.min(5, Math.max(2, Math.round(s[i])))])) as Record<Category, number>
+    return { branch: b, raw, stars, rank: {} as Record<Category, number>, theme, relation, peach }
+  })
+  for (const c of CATEGORIES) {
+    ;[...rows]
+      .sort((a, b) => b.raw[c] - a.raw[c] || overall[b.branch].score - overall[a.branch].score || a.branch - b.branch)
+      .forEach((r, i) => (r.rank[c] = i + 1))
+  }
+  return rows
+}
+
 // ---- 個人の四柱 ----
 
 /** 23時台の扱い。yaja: 日柱はその日のまま・時柱の干は翌日基準(万歳暦サイトの既定) / jo: 日柱を翌日に進める(朝子時) */

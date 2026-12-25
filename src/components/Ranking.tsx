@@ -4,6 +4,7 @@ import { birthYears, fmtDays, texts, ZODIAC } from '../data/content'
 import { useT } from '../lib/i18n'
 import { ELEMENT_LUCK, getZodiacMonthly, type DayInfo } from '../lib/koyomi'
 import { hasMonth, pathOf } from '../routes'
+import { CategoryList, CategoryTabs, type RankView } from './CategoryRank'
 
 const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n)
 
@@ -20,6 +21,7 @@ export function Ranking({ today }: { today: DayInfo }) {
   }, [today])
   // 既定は常に今月(日本時間)。20日以降は「来月」タブに「先読み」を付けて見つけやすくする
   const [tab, setTab] = useState(1)
+  const [view, setView] = useState<RankView>('all')
   const target = months[tab]
   const data = useMemo(() => getZodiacMonthly(target.year, target.month), [target])
   const ranked = [...data.list].sort((a, b) => a.rank - b.rank)
@@ -52,6 +54,9 @@ export function Ranking({ today }: { today: DayInfo }) {
           ))}
         </div>
 
+        <CategoryTabs value={view} onChange={setView} />
+        {view !== 'all' && <CategoryList ym={target} category={view} />}
+        {view === 'all' && (
         <ol className="rank-grid">
           {ranked.map((z) => {
             const zd = ZODIAC[z.branch]
@@ -101,6 +106,7 @@ export function Ranking({ today }: { today: DayInfo }) {
             )
           })}
         </ol>
+        )}
         {hasMonth(target) && (
           <p className="section-more">
             <a href={pathOf({ page: 'unsei', ym: target })}>
