@@ -68,6 +68,10 @@ export function Layout({ path, children, langSwitch }: { path: string; children:
               <LineLink />
             </nav>
           </div>
+          <p className="footer-legal">
+            <a href="/privacy">{t('プライバシーポリシー', '개인정보 처리방침')}</a>
+            <a href="/terms">{t('利用規約', '이용약관')}</a>
+          </p>
           <p className="disclaimer">
             {t(
               '当サイトの占い結果はエンターテインメントとしてお楽しみください。暦の計算は韓国天文研究院(KASI)の万歳暦と国立天文台の暦要項に基づいています。',

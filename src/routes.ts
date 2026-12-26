@@ -52,6 +52,8 @@ export type Route =
   | { page: 'home' }
   | { page: 'about' }
   | { page: 'aisho' }
+  | { page: 'privacy' }
+  | { page: 'terms' }
   | { page: 'kichijitsu'; year: number }
   | { page: 'rokuyo'; year: number }
   | { page: 'unsei'; ym: YM }
@@ -66,6 +68,10 @@ export function pathOf(r: Route): string {
       return '/'
     case 'about':
       return '/about'
+    case 'privacy':
+      return '/privacy'
+    case 'terms':
+      return '/terms'
     case 'aisho':
       return '/aisho'
     case 'kichijitsu':
@@ -90,6 +96,8 @@ export function resolve(path: string): Route {
   if (p === '/') return { page: 'home' }
   if (p === '/about') return { page: 'about' }
   if (p === '/aisho') return { page: 'aisho' }
+  if (p === '/privacy') return { page: 'privacy' }
+  if (p === '/terms') return { page: 'terms' }
   let m = p.match(/^\/(kichijitsu|rokuyo)\/(\d{4})$/)
   if (m && YEARS.includes(+m[2])) return { page: m[1] as 'kichijitsu' | 'rokuyo', year: +m[2] }
   m = p.match(/^\/unsei\/(\d{4})-(\d{2})$/)
@@ -106,7 +114,7 @@ export function resolve(path: string): Route {
 
 /** 事前レンダリングするページ(トップは日付に依存する部分だけクライアントで描画) */
 export function staticRoutes(): Route[] {
-  const out: Route[] = [{ page: 'home' }, { page: 'about' }, { page: 'aisho' }]
+  const out: Route[] = [{ page: 'home' }, { page: 'about' }, { page: 'aisho' }, { page: 'privacy' }, { page: 'terms' }]
   for (const year of YEARS) out.push({ page: 'kichijitsu', year }, { page: 'rokuyo', year })
   for (const year of FORTUNE_YEARS) {
     out.push({ page: 'year', year })
@@ -172,6 +180,18 @@ export function metaOf(r: Route): Meta {
       return {
         title: '相性診断｜二人の生年月日でわかる韓国式四柱推命の相性｜こよみサジュ',
         description: '二人の生年月日から、日干・日支・生まれ年の干支・五行のバランスを見て、気持ちの通じやすさ・暮らしのリズム・価値観・補い合いを診断。恋人・夫婦と仕事・友人の相性を無料で。',
+        canonical,
+      }
+    case 'privacy':
+      return {
+        title: 'プライバシーポリシー｜こよみサジュ',
+        description: 'こよみサジュにおける入力情報・アクセス情報・LINE・広告の取り扱いについてのプライバシーポリシーです。',
+        canonical,
+      }
+    case 'terms':
+      return {
+        title: '利用規約｜こよみサジュ',
+        description: 'こよみサジュの利用規約です。占い結果の位置づけ、禁止事項、著作権、免責事項について定めています。',
         canonical,
       }
     case 'about':

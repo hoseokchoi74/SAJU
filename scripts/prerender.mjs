@@ -56,7 +56,7 @@ for (const r of routes) {
 const today = BUILD_DAY // 日本時間の日付(UTC だと日本の朝に前日になる)
 const urls = routes.map((r) => ({
   loc: r.page === 'home' ? `${SITE}/` : SITE + pathOf(r),
-  changefreq: r.page === 'home' ? 'daily' : r.page === 'kichijitsu' || r.page === 'rokuyo' || r.page === 'about' ? 'monthly' : 'weekly',
+  changefreq: r.page === 'home' ? 'daily' : r.page === 'kichijitsu' || r.page === 'rokuyo' || r.page === 'about' || r.page === 'privacy' || r.page === 'terms' ? 'monthly' : 'weekly',
   priority: r.page === 'home' ? '1.0' : r.page === 'eto' ? '0.6' : '0.8',
 }))
 const xml =
