@@ -1,7 +1,7 @@
 // こよみ計算エンジン: 万歳暦(manseryeok) + 六曜 + 選日 + 干支の相性スコア
 // AIを使わず、すべて規則ベースで計算する。
 import { calculateSaju, getGapja, solarToLunar } from '@fullstackfamily/manseryeok'
-import { setsuAt, setsuBranchOfDate } from './sekki.ts'
+import { setsuAt, setsuBranchOfDate, setsuOfYear } from './sekki.ts'
 
 export const STEMS = '甲乙丙丁戊己庚辛壬癸'
 export const BRANCHES = '子丑寅卯辰巳午未申酉戌亥'
@@ -44,7 +44,10 @@ export interface DayInfo {
   lunar: { month: number; day: number; isLeapMonth: boolean }
   rokuyo: Rokuyo
   yearPillar: string
+  /** 月の干支。節入り日は丸ごと新しい月(選日の判定と同じ規則) */
   monthPillar: string
+  /** 節入りの日だけ、日本時間の節入り時刻 'HH:MM' */
+  setsuTime?: string
   dayPillar: string
   senjitsu: Senjitsu[]
   luck: DayLuck
@@ -54,11 +57,28 @@ export function rokuyoOf(lunarMonth: number, lunarDay: number): Rokuyo {
   return ROKUYO[(lunarMonth + lunarDay) % 6]
 }
 
+/** 日付単位の月柱。節入り日は丸ごと新しい月(その日の終わりの時刻で節月を決める)。五虎遁で月干を出す */
+export function monthPillarOfDay(year: number, month: number, day: number): string {
+  const { monthIndex, sajuYear } = setsuAt(Date.UTC(year, month - 1, day, 23, 59) - 9 * 3600000)
+  const yearStem = (((sajuYear - 4) % 10) + 10) % 10
+  const monthStem = (((yearStem % 5) * 2 + 2) + monthIndex) % 10
+  return STEMS[monthStem] + BRANCHES[(monthIndex + 2) % 12]
+}
+
+/** その日が節入り日なら日本時間の時刻 'HH:MM' */
+export function setsuTimeOfDay(year: number, month: number, day: number): string | undefined {
+  const key = year * 10000 + month * 100 + day
+  const s = setsuOfYear(year).find((x) => x.jstDate === key)
+  if (!s) return undefined
+  const j = new Date(s.ms + 9 * 3600000)
+  return `${String(j.getUTCHours()).padStart(2, '0')}:${String(j.getUTCMinutes()).padStart(2, '0')}`
+}
+
 export function getDayInfo(year: number, month: number, day: number): DayInfo {
   const r = solarToLunar(year, month, day)
-  const { yearPillarHanja, monthPillarHanja, dayPillarHanja } = r.gapja
+  const { yearPillarHanja, dayPillarHanja } = r.gapja
   const rokuyo = rokuyoOf(r.lunar.month, r.lunar.day)
-  // 選日の月は節入り日を丸ごと新しい月とする(sekki.ts)。表示用の月柱(monthPillar)は万歳暦のまま。
+  // 選日の月は節入り日を丸ごと新しい月とする(sekki.ts)。月柱(monthPillar)も同じ規則で出す(万歳暦の値は節入り日にずれるため使わない)。
   const monthBranch = setsuBranchOfDate(year, month, day)
   const dayBranch = dayPillarHanja[1]
 
@@ -80,7 +100,8 @@ export function getDayInfo(year: number, month: number, day: number): DayInfo {
     lunar: r.lunar,
     rokuyo,
     yearPillar: yearPillarHanja,
-    monthPillar: monthPillarHanja,
+    monthPillar: monthPillarOfDay(year, month, day),
+    setsuTime: setsuTimeOfDay(year, month, day),
     dayPillar: dayPillarHanja,
     senjitsu,
     luck,

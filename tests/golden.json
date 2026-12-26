@@ -181,6 +181,7 @@
       "rokuyo": "仏滅",
       "yearPillar": "丙午",
       "monthPillar": "庚寅",
+      "setsuTime": "05:02",
       "dayPillar": "己酉",
       "senjitsu": [],
       "luck": "caution"
@@ -226,8 +227,8 @@
     }
   },
   "calendarHash": {
-    "2026": "ca0d40d7f6147d12",
-    "2027": "e0175ecb0266d583"
+    "2026": "19e426a2f546b72c",
+    "2027": "756fa8ccba503555"
   },
   "zodiacMonthlyHash": "b23deedbca460cf3",
   "zodiacYearly2027": {
