@@ -1,4 +1,4 @@
-// 検討用の韓国語表示。本番の訪問者には見せず、開発サーバー または ?review 付きURLでのみ切り替えボタンを出す。
+// 日本語(既定)と韓国語の表示切り替え。切り替えボタンは全ての訪問者に出し、選んだ言語はこのブラウザに保存する。
 import { createContext, useContext } from 'react'
 
 export type Lang = 'ja' | 'ko'
@@ -11,20 +11,8 @@ export function useT() {
   return { lang, t: (ja: string, ko: string) => (lang === 'ko' ? ko : ja) }
 }
 
-// 事前レンダリング(サーバー)では window がないので常に false。クライアントではマウント後に判定する。
-// 一度 ?review 付きで開けば、このブラウザではほかのページでもボタンが出る(?review=off で解除)
-export const reviewEnabled = () => {
-  if (typeof window === 'undefined') return false
-  if (import.meta.env.DEV) return true
-  try {
-    const q = new URLSearchParams(window.location.search).get('review')
-    if (q === 'off') localStorage.removeItem('koyomi-review')
-    else if (q !== null) localStorage.setItem('koyomi-review', '1')
-    return q !== 'off' && localStorage.getItem('koyomi-review') === '1'
-  } catch {
-    return new URLSearchParams(window.location.search).has('review')
-  }
-}
+// 事前レンダリング(サーバー)では window がないので false。クライアントではマウント後に true になる。
+export const reviewEnabled = () => typeof window !== 'undefined'
 
 const KEY = 'koyomi-lang'
 export function loadLang(): Lang {

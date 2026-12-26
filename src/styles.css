@@ -619,3 +619,5 @@ button.line-add { background: none; border: 0; padding: 0; cursor: pointer; line
 
 .footer-legal { display: flex; gap: 16px; flex-wrap: wrap; margin: 14px 0 0; font-size: 13px; }
 .footer-legal a { color: inherit; opacity: 0.8; text-decoration: underline; }
+
+.hero-anim { display: block; width: 100%; max-width: 480px; height: auto; aspect-ratio: 600 / 315; margin: 22px 0 24px; border-radius: 12px; border: 1px solid var(--line, #e7dfd0); }

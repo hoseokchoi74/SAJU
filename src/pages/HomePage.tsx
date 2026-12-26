@@ -47,6 +47,15 @@ export function HomePage() {
               <a className="btn-sub" href="#today">{t('今日の運勢を見る', '오늘의 운세 보기')}</a>
               <a className="btn-sub" href="#form">{t('生年月日で鑑定する', '생년월일로 감정하기')}</a>
             </p>
+            <img
+              className="hero-anim"
+              src="/og-anim.gif"
+              width={600}
+              height={315}
+              loading="lazy"
+              decoding="async"
+              alt={t('筆で「福・運・健・財」を書くアニメーション', '붓으로 「복·운·건·재」를 쓰는 애니메이션')}
+            />
           </div>
           <div className="hero-today" id="today">
             {today ? <TodayCard info={today} /> : <div className="today-card placeholder" aria-hidden />}

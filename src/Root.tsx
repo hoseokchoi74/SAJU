@@ -39,7 +39,7 @@ export function Root({ path }: { path: string }) {
         path={pathOf(route)}
         langSwitch={
           review && (
-            <button type="button" className="lang-btn" onClick={switchLang} aria-label="表示言語の切り替え(検討用)">
+            <button type="button" className="lang-btn" onClick={switchLang} aria-label="表示言語の切り替え / 표시 언어 전환">
               {lang === 'ja' ? '한국어' : '日本語'}
             </button>
           )

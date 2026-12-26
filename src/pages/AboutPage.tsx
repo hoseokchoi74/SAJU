@@ -61,6 +61,12 @@ export function AboutPage() {
             <a href="https://github.com/urstory/manseryeok-js" rel="noopener">manseryeok-js</a>)
           </li>
           <li>
+            {t('トップページの筆文字アニメーションは、', '메인 페이지의 붓글씨 애니메이션은 ')}
+            <a href="http://kanjivg.tagaini.net" rel="noopener">KanjiVG</a>
+            {t(' (© Ulrich Apel ほか)の字形データを加工して使用しています。ライセンス: ', ' (© Ulrich Apel 외)의 글자 획 데이터를 가공해 사용했습니다. 라이선스: ')}
+            <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener">CC BY-SA 3.0</a>
+          </li>
+          <li>
             {t(
               '選日の月は日本の慣習どおり「節入り日を丸ごと新しい月」として判定します。四柱推命の年柱・月柱は、節入りの時刻と出生時刻を比べて決めます。',
               '선일의 달은 일본 관습대로 "절입일 하루 전체를 새 달"로 판정합니다. 사주의 연주·월주는 절입 시각과 출생 시각을 비교해 정합니다.',
